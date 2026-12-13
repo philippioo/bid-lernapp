@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bid Lernapp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Bid Manager Lernapp</title>
+<meta name="claude:search" content="Lern-App mit Karteikarten und Tests zu Bid Management, ITIL und Projektmanagement. Man legt ein Profil an, macht einen Einstufungstest und sieht danach pro Thema sein Level von Einsteiger bis Experte. Dazu kommen Karten-Training, Schnelltests, Thementests, ein Ergebnisverlauf als Kurve und Abzeichen. Weiße Oberfläche mit roter Marke, Serifen-Überschriften und einer Navigationsleiste unten wie in einer Handy-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--muted:light-dark(#57636c,#9fb0ba);
+--red:light-dark(#e3120b,#ff5a52);--slate:light-dark(#2e6f8e,#86c3df);--panel:light-dark(#e3ecf0,#18262e);
+--panel2:light-dark(#f1f5f7,#142027);--rule:light-dark(#d3dce1,#2a3a43);--good:light-dark(#1d7a4b,#5fcf95);
+--goodbg:light-dark(#e2f3ea,#153326);--badbg:light-dark(#fde5e4,#3a1a19);
+--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--sans:Inter,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.tab{background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 8px;border-radius:2px;white-space:nowrap}
+header h1{font:700 20px/1.1 var(--serif);margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{width:40px;height:40px;border-radius:50%;border:0;background:var(--slate);color:var(--bg);font-weight:700;cursor:pointer;flex:none}
+main{overflow-y:auto;overscroll-behavior:contain}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:28px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;background:none;padding:8px 4px 10px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;min-height:56px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--red)}
+body.nonav nav{display:none}
+h2{font:700 clamp(30px,7vw,44px)/1.05 var(--serif);margin:0;text-wrap:balance}
+h3{font:700 22px/1.2 var(--serif);margin:0 0 12px}
+p{margin:0}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:6px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer;text-align:center}
+.btn.alt{background:var(--panel);color:var(--ink)}
+.btn.line{background:none;border:1.5px solid var(--rule);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.wide{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns .btn{flex:1 1 160px}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0;min-height:44px}
+.hero{background:var(--panel);margin:-20px -16px 0;padding:24px 16px 28px;display:grid;gap:12px}
+.hi{font-weight:600;color:var(--slate)}
+.big{display:flex;align-items:baseline;gap:6px;font-family:var(--serif);font-weight:700}
+.num{font-size:clamp(72px,20vw,112px);line-height:.9;color:var(--ink)}
+.of{font-size:28px;color:var(--muted)}
+.lvl{display:inline-block;justify-self:start;background:var(--red);color:#fff;font-weight:700;padding:4px 12px;border-radius:999px}
+.ladder{position:relative;display:flex;gap:3px;margin-top:26px}
+.ladder div{display:grid;gap:6px;align-content:start}
+.ladder i{display:block;height:12px;background:var(--rule)}
+.ladder div.on i{background:var(--slate)}
+.ladder div span{font-size:13px;line-height:1.25;color:var(--muted);hyphens:auto;overflow-wrap:anywhere}
+.ladder .mark{position:absolute;top:-24px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--red);white-space:nowrap}
+.ladder .mark::after{content:"";position:absolute;left:50%;top:18px;width:3px;height:18px;margin-left:-1.5px;background:var(--red)}
+.ladderbox{padding-bottom:4px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fig{border-top:3px solid var(--ink);padding-top:8px}
+.fig b{display:block;font:700 30px/1.1 var(--serif)}
+.fig span{font-size:14px;color:var(--muted)}
+.rows{display:grid;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;align-items:center;gap:6px 12px;padding:12px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;width:100%}
+.row .nm{font-weight:600}
+.row .sub{grid-column:1/-1;font-size:14px;color:var(--muted);margin-top:-6px}
+.bar{height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--slate)}
+.bar.r i{background:var(--red)}
+.sc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.rec{border:2px solid var(--ink);padding:16px;display:grid;gap:12px}
+.rec .k{font-size:14px;font-weight:600;color:var(--red)}
+.rec p.t{font:700 24px/1.15 var(--serif)}
+details{border-bottom:1px solid var(--rule);padding:12px 0}
+summary{font-weight:600;cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--red);font-weight:700;width:12px;flex:none}
+details[open] summary::before{content:"–"}
+details .d{display:grid;gap:8px;padding:8px 0 4px 22px}
+.ex{background:var(--panel2);padding:10px 12px;border-left:3px solid var(--slate)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--rule);align-self:center}
+.dot.l{background:var(--slate)}.dot.k{background:var(--good)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+input[type=search],input[type=text],select{width:100%;font-size:16px;min-height:48px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg)}
+label{display:grid;gap:6px;font-weight:600}
+form{display:grid;gap:16px}
+.qtop{display:flex;justify-content:space-between;align-items:center}
+.prog{height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red)}
+.qcat{font-size:14px;font-weight:600;color:var(--slate)}
+.prompt{font-size:18px;line-height:1.55;background:var(--panel);padding:18px 16px;border-radius:6px}
+.prompt.term{font:700 clamp(28px,7vw,40px)/1.1 var(--serif);background:none;padding:4px 0}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;text-align:left;padding:12px 14px;min-height:56px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);cursor:pointer;font-size:16px;line-height:1.45}
+.opt b{width:28px;height:28px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:14px}
+.opt.ok{border-color:var(--good);background:var(--goodbg)}
+.opt.ok b{background:var(--good);color:var(--bg)}
+.opt.no{border-color:var(--red);background:var(--badbg)}
+.opt.no b{background:var(--red);color:#fff}
+.opt.dim{opacity:.55}
+.fb{padding:14px 16px;border-radius:6px;display:grid;gap:6px}
+.fb.ok{background:var(--goodbg)}.fb.no{background:var(--badbg)}
+.fb b.h{font-size:18px}
+.card{border:1.5px solid var(--rule);border-radius:8px;overflow:hidden}
+.card .top{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:2px solid var(--red);font-size:14px;color:var(--muted)}
+.card .bd{padding:24px 16px;display:grid;gap:14px;min-height:260px;align-content:center}
+.card .term{font:700 clamp(30px,8vw,46px)/1.08 var(--serif);overflow-wrap:break-word;hyphens:auto}
+.card .lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.chartbox{display:grid;gap:8px}
+#chart{width:100%;height:220px;display:block}
+#chart .bl{font:600 12px var(--sans);fill:var(--muted)}
+#chart .ax{font:12px var(--sans);fill:var(--muted)}
+.hist{display:grid;border-top:1px solid var(--rule)}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;width:100%}
+.hrow .p{font:700 22px/1 var(--serif);text-align:right;align-self:center;grid-row:span 2}
+.hrow .s{font-size:14px;color:var(--muted)}
+.up{color:var(--good);font-weight:600}.down{color:var(--red);font-weight:600}
+.opt-list{display:grid;gap:12px}
+.topt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:16px;background:var(--panel2);border-radius:6px}
+.topt .t{font-weight:700}
+.topt .s{font-size:14px;color:var(--muted);grid-column:1}
+.topt .btn{grid-row:1/3;grid-column:2;padding-inline:16px}
+.topt select{grid-column:1/-1;margin-top:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{padding:12px;border-radius:6px;background:var(--panel2);display:grid;gap:2px;opacity:.5}
+.badge.on{opacity:1;background:var(--panel);box-shadow:inset 0 3px 0 var(--red)}
+.badge b{font-weight:700}
+.badge span{font-size:13px;color:var(--muted)}
+.prof{display:flex;gap:16px;align-items:center}
+.prof .avatar{width:64px;height:64px;font-size:28px;cursor:default}
+.sync{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.sync.ok i{background:var(--good)}
+.danger{color:var(--red)}
+.onb{min-height:100%;display:grid;align-content:center;gap:20px;max-width:560px;margin:0 auto;padding:32px 16px}
+.onb .tab{justify-self:start}
+.onb .pitch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.note{font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header><span class="tab">Bid Manager</span><h1 id="title">Lernapp</h1><button class="avatar" id="me" type="button" data-act="go" data-v="profile" aria-label="Profil"></button></header>
+<main id="main"><div class="wrap"><p class="muted">Lernapp wird geladen …</p></div></main>
+<nav id="nav" aria-label="Bereiche">
+<button type="button" data-act="go" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Übersicht</button>
+<button type="button" data-act="go" data-v="learn"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Lernen</button>
+<button type="button" data-act="go" data-v="tests"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Tests</button>
+<button type="button" data-act="go" data-v="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+</nav>
+<script>
+{
+const CATS=[["pri", "Kalkulation & Pricing"], ["vgr", "Ausschreibung & Vergabe"], ["bid", "Bid-Prozess"], ["vtr", "Vertrag & Risiko"], ["itw", "IT-Wissen fürs Angebot"], ["zus", "Zusammenarbeit & Auftritt"], ["ver", "Vertrieb & Kennzahlen"], ["kfm", "Kaufmännisches"], ["itil", "ITIL & Service Management"], ["pm", "Projektmanagement"]];
+const CARDS=[{"id": "pri-selbstkosten", "c": "pri", "t": "Selbstkosten", "e": "Alle Kosten, die für eine Leistung anfallen: Einzelkosten (direkt zurechenbar, zum Beispiel Personal und Fremdleistungen) plus anteilige Gemeinkosten (zum Beispiel Miete, Verwaltung, Vertrieb).", "x": "Ein Projekt braucht 400 Stunden Personal (Einzelkosten). Dazu kommt ein Anteil an Miete und Verwaltung (Gemeinkosten). Zusammen ergeben sie die Selbstkosten."}, {"id": "pri-zuschlagskalkulation", "c": "pri", "t": "Zuschlagskalkulation", "e": "Die Gemeinkosten werden als Prozentsatz auf die Einzelkosten aufgeschlagen: Selbstkosten = Einzelkosten + Gemeinkostenzuschlag. Danach folgen Risiko und Gewinn.", "x": "Einzelkosten 100.000 €, Gemeinkostenzuschlag 20 %: Die Selbstkosten betragen 120.000 €."}, {"id": "pri-stundensatz-und-tagessatz", "c": "pri", "t": "Stundensatz und Tagessatz", "e": "Die Selbstkosten pro produktiver Stunde: Jahreskosten pro Mitarbeiter ÷ produktive Stunden. Der Tagessatz ist der Stundensatz mal 8.", "x": "90.000 € Jahreskosten ÷ 1.500 produktive Stunden = 60 € pro Stunde Selbstkosten, also 480 € Tagessatz. Der Verkaufssatz liegt darüber."}, {"id": "pri-auslastung-und-produktive-stunden", "c": "pri", "t": "Auslastung und produktive Stunden", "e": "Nicht jede bezahlte Stunde ist abrechenbar, denn Urlaub, Krankheit, interne Meetings und Schulungen gehen ab. Die Auslastung sagt, welcher Anteil abrechenbar ist.", "x": "Von rund 1.800 bezahlten Stunden sind bei 80 % Auslastung 1.440 abrechenbar. Mit zu hoher Auslastung gerechnete Sätze sind zu niedrig."}, {"id": "pri-personentag-pt", "c": "pri", "t": "Personentag (PT)", "e": "Der Arbeitsumfang einer Person an einem Tag, meist 8 Stunden. Er ist die Basis für Aufwandsschätzung und Preis.", "x": "Ein Rollout braucht 25 PT bei einem Tagessatz von 750 €. Der Preis beträgt 18.750 €."}, {"id": "pri-aufwandsschaetzung-bottom-up-und-top-dow", "c": "pri", "t": "Aufwandsschätzung: Bottom-up und Top-down", "e": "Bottom-up: Arbeitspakete einzeln schätzen und addieren. Top-down: Aus Budget oder Erfahrungswerten herunterbrechen. Ideal ist, beides gegeneinander zu prüfen.", "x": "Bottom-up ergibt 120 PT. Ein ähnliches Projekt hat 100 PT gebraucht. Du prüfst die Differenz, bevor du den Preis festlegst."}, {"id": "pri-drei-punkt-schaetzung-pert", "c": "pri", "t": "Drei-Punkt-Schätzung (PERT)", "e": "Du schätzt optimistisch (O), wahrscheinlich (M) und pessimistisch (P). Der Erwartungswert ist (O + 4 × M + P) ÷ 6.", "x": "O = 10, M = 14, P = 24 PT: (10 + 56 + 24) ÷ 6 = 15 PT."}, {"id": "pri-risikozuschlag-contingency", "c": "pri", "t": "Risikozuschlag (Contingency)", "e": "Ein Aufschlag für Unsicherheiten, die du nicht genau beziffern kannst. Je unklarer die Anforderungen, desto höher.", "x": "Klare Anforderungen und bekannte Technik: 5 %. Unklarer Umfang und viele Schnittstellen: 15 %."}, {"id": "pri-marge-und-aufschlag", "c": "pri", "t": "Marge und Aufschlag", "e": "Die Marge bezieht den Gewinn auf den Preis: (Preis − Kosten) ÷ Preis. Der Aufschlag bezieht ihn auf die Kosten: (Preis − Kosten) ÷ Kosten. Beides wird gern verwechselt.", "x": "Kosten 80.000 €, Preis 100.000 €: Aufschlag 25 %, Marge 20 %."}, {"id": "pri-deckungsbeitrag-db", "c": "pri", "t": "Deckungsbeitrag (DB)", "e": "Umsatz minus variable Kosten. Er zeigt, wie viel ein Auftrag zur Deckung der Fixkosten und zum Gewinn beiträgt.", "x": "Umsatz 100.000 €, variable Kosten 60.000 €: Der Deckungsbeitrag beträgt 40.000 €."}, {"id": "pri-fixkosten-und-variable-kosten", "c": "pri", "t": "Fixkosten und variable Kosten", "e": "Fixkosten fallen unabhängig vom Auftrag an (zum Beispiel Miete). Variable Kosten wachsen mit dem Umfang (Subunternehmer, Lizenzen pro Nutzer).", "x": "Die Lizenzkosten pro Nutzer steigen mit der Nutzerzahl, die Miete des Büros bleibt gleich."}, {"id": "pri-break-even-gewinnschwelle", "c": "pri", "t": "Break-even (Gewinnschwelle)", "e": "Der Punkt, an dem die Einnahmen die Kosten decken: Fixkosten ÷ Deckungsbeitrag pro Einheit.", "x": "Fixkosten 50.000 €, Deckungsbeitrag pro Lizenz 100 €: Ab 500 verkauften Lizenzen lohnt sich das Geschäft."}, {"id": "pri-festpreis", "c": "pri", "t": "Festpreis", "e": "Ein vereinbarter Preis für eine klar beschriebene Leistung. Das Risiko für Mehraufwand liegt beim Anbieter. Deshalb sind klare Annahmen und ein Risikozuschlag wichtig.", "x": "Festpreis 60.000 € für die Migration. Braucht das Team doppelt so lange wie geschätzt, trägt dein Unternehmen den Mehraufwand."}, {"id": "pri-time-material-t-m-und-kostendach", "c": "pri", "t": "Time & Material (T&M) und Kostendach", "e": "Abrechnung nach tatsächlichem Aufwand zu festen Sätzen. Das Risiko liegt beim Kunden. Ein Kostendach (Not-to-exceed) begrenzt die Gesamtsumme.", "x": "T&M mit 750 € pro Tag und Kostendach 50.000 €: Mehr als diese Summe darf der Kunde nicht zahlen, auch bei höherem Aufwand."}, {"id": "pri-einmalige-und-wiederkehrende-kosten-nrc-", "c": "pri", "t": "Einmalige und wiederkehrende Kosten (NRC und MRC)", "e": "NRC (Non-Recurring Cost) sind einmalige Kosten, zum Beispiel die Einrichtung. MRC (Monthly Recurring Cost) sind monatliche Kosten, zum Beispiel der Betrieb.", "x": "Einrichtung 12.000 € einmalig plus 3.500 € pro Monat. Über 36 Monate sind das 12.000 + 126.000 = 138.000 €."}, {"id": "pri-preisbewertung-punkteformel", "c": "pri", "t": "Preisbewertung (Punkteformel)", "e": "Oft ergibt sich die Preispunktzahl aus (niedrigster Preis ÷ eigener Preis) × maximale Punkte. Die genaue Formel steht in den Vergabeunterlagen und muss geprüft werden.", "x": "Der günstigste Preis liegt bei 80.000 €, deiner bei 100.000 €, maximal sind 40 Punkte möglich: 0,8 × 40 = 32 Punkte."}, {"id": "pri-gewichtung-von-preis-und-qualitaet", "c": "pri", "t": "Gewichtung von Preis und Qualität", "e": "Das Verhältnis, in dem Preis und Konzept in die Wertung eingehen, bestimmt die Strategie.", "x": "Bei 30 % Preis und 70 % Qualität lohnt ein starkes Konzept mehr als der Preiskampf. Bei 70 % Preis zählt jeder Euro."}, {"id": "pri-unangemessen-niedriger-preis", "c": "pri", "t": "Unangemessen niedriger Preis", "e": "Liegt ein Preis auffällig weit unter den anderen, kann der Auftraggeber Aufklärung verlangen und das Angebot im Zweifel ausschließen.", "x": "Dein Angebot liegt 30 % unter allen anderen. Du solltest die Kalkulation nachvollziehbar erklären können."}, {"id": "pri-preisgleitklausel-und-preisanpassung", "c": "pri", "t": "Preisgleitklausel und Preisanpassung", "e": "Eine Regelung, mit der sich der Preis bei Kostenänderungen anpasst, zum Beispiel nach Tarifsteigerungen oder einem Preisindex.", "x": "Bei einer Laufzeit von 4 Jahren werden die Tagessätze jährlich um die Tarifsteigerung angepasst."}, {"id": "pri-mengenrabatt-und-rabattstaffel", "c": "pri", "t": "Mengenrabatt und Rabattstaffel", "e": "Der Preis sinkt ab bestimmten Mengen. Die Staffel muss in der Kalkulation noch eine Marge übrig lassen.", "x": "Bis 499 Lizenzen 100 %, ab 500 Lizenzen 95 %, ab 1.000 Lizenzen 90 % des Listenpreises."}, {"id": "pri-kalkulation-von-subunternehmerleistungen", "c": "pri", "t": "Kalkulation von Subunternehmerleistungen", "e": "Fremdleistungen werden mit dem Einkaufspreis angesetzt, meist plus Aufschlag für Koordination und Risiko. Der Subunternehmer muss rechtzeitig ein verbindliches Angebot liefern.", "x": "Einkauf 50.000 €, Handlingaufschlag 10 %: Du setzt 55.000 € an."}, {"id": "pri-amortisationszeit", "c": "pri", "t": "Amortisationszeit", "e": "Die Zeit, nach der sich eine Investition über Einsparungen oder Erlöse bezahlt gemacht hat: Investition ÷ jährlicher Nutzen.", "x": "Investition 60.000 €, Einsparung 20.000 € pro Jahr: Die Amortisation dauert 3 Jahre. Ein gutes Argument im Angebot."}, {"id": "vgr-rfi-rfp-und-rfq", "c": "vgr", "t": "RFI, RFP und RFQ", "e": "RFI (Request for Information): Der Kunde sammelt Marktinformationen. RFP (Request for Proposal): Er fordert ein Angebot mit Lösungskonzept. RFQ (Request for Quotation): Er fragt nur den Preis für eine klar definierte Leistung ab.", "x": "RFI: „Welche Lösungen gibt es für Dokumentenmanagement?“ RFP: „Bieten Sie uns eine Lösung an.“ RFQ: „Was kosten 200 Laptops Modell X?“"}, {"id": "vgr-vergabeunterlagen", "c": "vgr", "t": "Vergabeunterlagen", "e": "Alle Dokumente einer Ausschreibung: Aufforderung zur Angebotsabgabe, Leistungsbeschreibung, Vertragsbedingungen und Bewertungskriterien. Sie sind verbindlich und werden vollständig gelesen.", "x": "Im Anhang findest du Formblätter, die ausgefüllt zurückgehen müssen. Fehlt eines, kann das zum Ausschluss führen."}, {"id": "vgr-leistungsbeschreibung", "c": "vgr", "t": "Leistungsbeschreibung", "e": "Sie legt fest, was der Auftragnehmer liefern soll. Die Anforderungen werden häufig in Muss- und Kann-Kriterien unterteilt.", "x": "„Das System muss 500 gleichzeitige Nutzer unterstützen“ ist ein Muss-Kriterium. „Eine mobile App ist wünschenswert“ ist ein Kann-Kriterium."}, {"id": "vgr-bieterfragen", "c": "vgr", "t": "Bieterfragen", "e": "Fragen zu unklaren Ausschreibungsunterlagen, die innerhalb einer Frist gestellt werden. Die Antworten gehen in der Regel an alle Bieter.", "x": "Du fragst: „Wie viele Standorte sind im Umfang enthalten?“ Die Antwort verändert deine Kalkulation."}, {"id": "vgr-angebotsfrist-und-bindefrist", "c": "vgr", "t": "Angebotsfrist und Bindefrist", "e": "Die Angebotsfrist ist der letzte Termin zur Abgabe. Nach ihr eingehende Angebote werden ausgeschlossen. Die Bindefrist ist die Zeit, in der du an dein Angebot gebunden bleibst.", "x": "Abgabe bis 12.03., 12:00 Uhr. Bindefrist bis 30.06. Deine Preise müssen bis dahin gelten."}, {"id": "vgr-zuschlagskriterien", "c": "vgr", "t": "Zuschlagskriterien", "e": "Die Kriterien, nach denen das wirtschaftlichste Angebot ermittelt wird. Das ist nicht automatisch das billigste, sondern das mit dem besten Preis-Leistungs-Verhältnis.", "x": "Preis 40 %, Konzept 40 %, Referenzen 20 %. Deine Texte werden auf diese Kriterien ausgerichtet."}, {"id": "vgr-eignungskriterien-und-eignungsnachweise", "c": "vgr", "t": "Eignungskriterien und Eignungsnachweise", "e": "Sie prüfen, ob ein Unternehmen grundsätzlich geeignet ist: Leistungsfähigkeit, Erfahrung, Finanzkraft. Nachweise sind zum Beispiel Referenzen, Umsatzzahlen und Zertifikate.", "x": "Gefordert sind drei vergleichbare Referenzen der letzten fünf Jahre und ein Zertifikat nach ISO 27001."}, {"id": "vgr-ausschluss-und-k-o-kriterien", "c": "vgr", "t": "Ausschluss und K.-o.-Kriterien", "e": "Angebote scheiden aus, wenn Pflichtangaben, Unterlagen oder Fristen nicht erfüllt sind. K.-o.-Kriterien sind Muss-Anforderungen, die nicht erfüllt sein dürfen.", "x": "Das unterschriebene Formblatt fehlt oder das Angebot kommt zwei Minuten nach Fristende. Beides kann zum Ausschluss führen."}, {"id": "vgr-vergabearten", "c": "vgr", "t": "Vergabearten", "e": "Offenes Verfahren: Jeder darf bieten. Nicht offenes Verfahren: Erst ein Teilnahmewettbewerb, dann bieten nur ausgewählte Unternehmen. Verhandlungsverfahren: Über die Angebote wird verhandelt.", "x": "Im Teilnahmewettbewerb reichst du zuerst nur Referenzen ein. Wirst du ausgewählt, erarbeitest du erst dann das Angebot."}, {"id": "vgr-lose-teillose-und-fachlose", "c": "vgr", "t": "Lose (Teillose und Fachlose)", "e": "Ein Auftrag wird in Teile aufgeteilt. Teillose teilen nach Menge, Fachlose nach Fachgebiet. Man kann sich auf einzelne Lose bewerben.", "x": "Los 1: Hardware, Los 2: Software, Los 3: Betrieb. Du bietest nur auf Los 2 und 3."}, {"id": "vgr-evb-it", "c": "vgr", "t": "EVB-IT", "e": "Ergänzende Vertragsbedingungen für die Beschaffung von IT-Leistungen. Es sind Mustervertragswerke der öffentlichen Hand, zum Beispiel für Kauf, Dienstleistung oder Cloud.", "x": "Der Auftraggeber legt EVB-IT Dienstvertrag bei. Du prüfst, welche Haftungs- und Gewährleistungsregeln darin stehen, bevor du kalkulierst."}, {"id": "vgr-eigenerklaerung", "c": "vgr", "t": "Eigenerklärung", "e": "Eine Erklärung des Bieters, dass bestimmte Voraussetzungen erfüllt sind, zum Beispiel dass keine Ausschlussgründe vorliegen. Nachweise werden oft erst vom Zuschlagsempfänger verlangt.", "x": "Du bestätigst per Eigenerklärung, dass keine Steuerrückstände bestehen."}, {"id": "vgr-ruege-und-vergabekammer", "c": "vgr", "t": "Rüge und Vergabekammer", "e": "Wer einen Vergabeverstoß erkennt, muss ihn unverzüglich beim Auftraggeber rügen. Hilft er nicht ab, kann die Vergabekammer eingeschaltet werden. Die Fristen sind kurz.", "x": "Eine Anforderung schließt faktisch alle außer einem Hersteller ein. Du rügst sie sofort, bevor die Frist verstreicht."}, {"id": "vgr-vorabinformation-134-gwb", "c": "vgr", "t": "Vorabinformation (§ 134 GWB)", "e": "Bei öffentlichen Aufträgen informiert der Auftraggeber unterlegene Bieter vor dem Zuschlag. Erst nach einer Wartefrist von 10 bis 15 Kalendertagen darf er den Vertrag schließen.", "x": "Du erhältst eine Absage mit Begründung. In der Wartefrist prüfst du, ob es Anlass für eine Rüge gibt."}, {"id": "vgr-referenzen", "c": "vgr", "t": "Referenzen", "e": "Nachweise über früher erbrachte, vergleichbare Projekte: Auftraggeber, Zeitraum, Umfang, Ansprechpartner. Sie müssen zu den geforderten Kriterien passen.", "x": "Gefordert: Projekte mit mindestens 300 Nutzern in den letzten drei Jahren. Deine Referenz mit 250 Nutzern erfüllt das nicht."}, {"id": "bid-bid-no-bid-entscheidung", "c": "bid", "t": "Bid/No-Bid-Entscheidung", "e": "Die Entscheidung, ob sich die Teilnahme an einer Ausschreibung lohnt. Kriterien sind Gewinnchance, Marge, Ressourcen, Risiko und strategische Passung.", "x": "Der Kunde ist neu, die Frist knapp und zwei Muss-Kriterien erfüllt ihr nicht. Die Entscheidung lautet No-Bid und spart dem Team Wochen."}, {"id": "bid-kick-off-des-angebotsteams", "c": "bid", "t": "Kick-off des Angebotsteams", "e": "Der Startschuss im Team: Ziele, Rollen, Zeitplan, Win Themes und Verantwortliche für jedes Kapitel werden festgelegt.", "x": "Im Kick-off steht: Technikkapitel bis Tag 5 bei Marco, Preisblatt bis Tag 8 bei Finance, erster Review am Tag 10."}, {"id": "bid-compliance-matrix-anforderungsmatrix", "c": "bid", "t": "Compliance-Matrix (Anforderungsmatrix)", "e": "Eine Tabelle, die jede Anforderung des Kunden einer Antwort und einer Fundstelle im Angebot zuordnet. So geht keine Anforderung verloren.", "x": "Zeile 14: „Verfügbarkeit 99,9 %“, erfüllt, siehe Kapitel 4.2 und SLA im Anhang B."}, {"id": "bid-win-themes", "c": "bid", "t": "Win Themes", "e": "Die zwei bis vier Kernbotschaften, warum der Kunde dein Angebot wählen sollte. Sie ziehen sich durch das ganze Angebot.", "x": "„Ein Ansprechpartner für alles“ und „Betrieb ohne Umstellungspause“. Beides taucht in Summary, Konzept und Referenzen auf."}, {"id": "bid-management-summary", "c": "bid", "t": "Management Summary", "e": "Die Zusammenfassung für Entscheider: Verständnis des Kundenproblems, Lösung, Nutzen und Preisrahmen, möglichst auf ein bis zwei Seiten.", "x": "Der Geschäftsführer des Kunden liest nur die Summary. Darin steht in drei Sätzen, was er bekommt und warum ihr der richtige Partner seid."}, {"id": "bid-rueckwaertsplanung", "c": "bid", "t": "Rückwärtsplanung", "e": "Du rechnest von der Abgabefrist zurück: Freigabe, Review, Texte, Kalkulation, Fragen. Und du planst Puffer für Unvorhergesehenes ein.", "x": "Abgabe am 20.03. → Freigabe 17.03. → Review 13.–14.03. → Texte fertig 12.03. → Preisblatt 10.03."}, {"id": "bid-review-zyklen-pink-red-gold-team", "c": "bid", "t": "Review-Zyklen (Pink, Red, Gold Team)", "e": "Pink Team: früher Entwurf, Fokus Struktur und Inhalt. Red Team: Bewertung wie ein Auftraggeber anhand der Kriterien. Gold Team: finale Freigabe durch die Führung.", "x": "Das Red Team vergibt Punkte nach den Zuschlagskriterien und findet, dass Kapitel 3 zu wenig Kundennutzen zeigt. Es wird überarbeitet."}, {"id": "bid-textbausteine-content-library", "c": "bid", "t": "Textbausteine (Content Library)", "e": "Geprüfte, wiederverwendbare Texte, zum Beispiel für Unternehmensvorstellung, Sicherheit und Datenschutz. Sie sparen Zeit, müssen aber auf jeden Kunden angepasst werden.", "x": "Der Baustein „Datenschutz“ wird übernommen, aber der Kundenname und die genannten Rechenzentren werden geprüft und angepasst."}, {"id": "bid-einreichung", "c": "bid", "t": "Einreichung", "e": "Die Abgabe erfolgt oft über eine Vergabeplattform, teils mit Signatur. Upload, Dateigrößen und Formate werden früh geprüft, nicht erst am letzten Tag.", "x": "Du lädst das Angebot einen Tag vor Fristende hoch und prüfst, ob alle Dateien lesbar sind und die Bestätigung eingeht."}, {"id": "bid-debriefing-und-lessons-learned", "c": "bid", "t": "Debriefing und Lessons Learned", "e": "Nach Zuschlag oder Absage wertet das Team aus, was gut und schlecht lief. Bei Absagen holt man Feedback und Punktezahlen ein.", "x": "Dein Konzept bekam volle Punkte, aber der Preis lag 18 % über dem Sieger. Für ähnliche Ausschreibungen wird die Kalkulation geprüft."}, {"id": "bid-angebotsgliederung-storyline", "c": "bid", "t": "Angebotsgliederung (Storyline)", "e": "Der rote Faden: Die Gliederung folgt der Struktur der Ausschreibung, damit Prüfer schnell finden, was sie suchen.", "x": "Die Ausschreibung nennt Kapitel A bis E. Dein Angebot nutzt dieselben Überschriften und Nummern."}, {"id": "vtr-haftung-und-haftungsbegrenzung", "c": "vtr", "t": "Haftung und Haftungsbegrenzung", "e": "Die Haftung beschreibt, wofür du Schadensersatz leisten musst. Üblich sind Begrenzungen auf einen Höchstbetrag. Für Vorsatz lässt sie sich nicht ausschließen.", "x": "Haftung begrenzt auf die Auftragssumme je Vertragsjahr. Der Kunde fordert unbegrenzte Haftung, und Legal bewertet das Risiko."}, {"id": "vtr-vertragsstrafe-poenale", "c": "vtr", "t": "Vertragsstrafe (Pönale)", "e": "Eine vereinbarte Strafe, zum Beispiel bei Terminverzug. Meist wird ein Satz pro Tag mit einer Obergrenze festgelegt.", "x": "0,2 % der Auftragssumme je Werktag Verzug, maximal 5 %. Bei 100.000 € Auftragssumme sind das höchstens 5.000 €."}, {"id": "vtr-leistungsschein-statement-of-work", "c": "vtr", "t": "Leistungsschein (Statement of Work)", "e": "Das Dokument, das die konkrete Leistung festhält: Umfang, Termine, Ergebnisse, Preise und Mitwirkung des Kunden.", "x": "Im Leistungsschein steht: Migration von 300 Postfächern bis 30.06., Abnahme durch den Kunden, 15 PT Projektleitung."}, {"id": "vtr-mitwirkungspflichten-des-kunden", "c": "vtr", "t": "Mitwirkungspflichten des Kunden", "e": "Das, was der Kunde beisteuern muss, damit du leisten kannst: Zugänge, Informationen, Ansprechpartner. Verzögert er sie, verschiebt sich der Termin.", "x": "Der Kunde stellt bis Woche 2 den Zugang zum Rechenzentrum bereit. Ohne ihn darfst du den Zeitplan anpassen."}, {"id": "vtr-annahmen-assumptions", "c": "vtr", "t": "Annahmen (Assumptions)", "e": "Annahmen im Angebot grenzen den Umfang ab und schützen vor Mehraufwand. Weicht die Realität ab, kann der Preis angepasst werden.", "x": "Annahme: 200 Nutzer und eine einzige Datenquelle. Es stellen sich 400 Nutzer heraus: Das ist ein Change."}, {"id": "vtr-change-request", "c": "vtr", "t": "Change Request", "e": "Eine Änderung des vereinbarten Leistungsumfangs, die bewertet, vereinbart und bezahlt wird, statt sie nebenbei umzusetzen.", "x": "Der Kunde möchte zusätzlich eine Schnittstelle zum CRM. Du schätzt 8 PT, holst die Freigabe ein und setzt erst dann um."}, {"id": "vtr-abnahme", "c": "vtr", "t": "Abnahme", "e": "Die formale Bestätigung des Kunden, dass die Leistung vertragsgemäß ist. Danach werden meist die Vergütung fällig und die Gewährleistung beginnt.", "x": "Nach dem Test unterschreibt der Kunde das Abnahmeprotokoll. Damit kann die Schlussrechnung gestellt werden."}, {"id": "vtr-nda-geheimhaltungsvereinbarung", "c": "vtr", "t": "NDA (Geheimhaltungsvereinbarung)", "e": "Eine Vereinbarung, vertrauliche Informationen nicht an Dritte weiterzugeben. Sie wird oft vor Austausch interner Unterlagen geschlossen.", "x": "Der Kunde schickt Netzwerkpläne erst nach unterschriebenem NDA. Du leitest sie nur an benannte Personen weiter."}, {"id": "vtr-bietergemeinschaft-und-unterauftragnehme", "c": "vtr", "t": "Bietergemeinschaft und Unterauftragnehmer", "e": "In einer Bietergemeinschaft bewerben sich mehrere Firmen gemeinsam und haften meist gesamtschuldnerisch. Ein Unterauftragnehmer arbeitet dem Hauptauftragnehmer zu, der gegenüber dem Kunden verantwortlich bleibt.", "x": "Für Teile des Rollouts bindest du einen Partner als Unterauftragnehmer ein. Der Kunde hat trotzdem nur dich als Vertragspartner."}, {"id": "vtr-laufzeit-und-kuendigung", "c": "vtr", "t": "Laufzeit und Kündigung", "e": "Vertragslaufzeit, Verlängerungsoptionen und Kündigungsfristen bestimmen Planungssicherheit und Risiko.", "x": "Laufzeit 3 Jahre, danach zweimal 12 Monate Option, Kündigung mit 6 Monaten Frist. Die Kalkulation muss die gesamte Laufzeit abdecken."}, {"id": "itw-sla-und-verfuegbarkeit", "c": "itw", "t": "SLA und Verfügbarkeit", "e": "Das Service Level Agreement legt Leistungsgrößen fest: Verfügbarkeit, Reaktions- und Lösungszeit. 99,9 % Verfügbarkeit erlauben rund 8,8 Stunden Ausfall im Jahr.", "x": "Der Kunde fordert 99,9 %. Das sind rund 43 Minuten Ausfall pro Monat, und deine Technik muss das belegen können."}, {"id": "itw-servicezeiten-85-und-247", "c": "itw", "t": "Servicezeiten (8×5 und 24×7)", "e": "8×5 heißt acht Stunden an fünf Tagen pro Woche. 24×7 heißt rund um die Uhr. Längere Servicezeiten brauchen Bereitschaft und Schichten und erhöhen den Preis stark.", "x": "Der Kunde wünscht 24×7. Du kalkulierst Bereitschaftsdienst und Zuschläge für Nacht und Wochenende ein."}, {"id": "itw-managed-services", "c": "itw", "t": "Managed Services", "e": "Der Dienstleister betreibt Systeme oder Prozesse für den Kunden gegen eine regelmäßige Gebühr, meist mit festen Service Levels.", "x": "Dein Unternehmen betreibt die Server des Kunden und rechnet monatlich 8.000 € ab, inklusive Monitoring und Updates."}, {"id": "itw-saas-paas-und-iaas", "c": "itw", "t": "SaaS, PaaS und IaaS", "e": "SaaS: fertige Software aus der Cloud. PaaS: Plattform zum Entwickeln und Betreiben eigener Anwendungen. IaaS: virtuelle Server, Speicher und Netzwerke.", "x": "Microsoft 365 ist SaaS. Ein gemieteter virtueller Server ist IaaS."}, {"id": "itw-on-premises-public-private-und-hybrid-cl", "c": "itw", "t": "On-Premises, Public, Private und Hybrid Cloud", "e": "On-Premises: Betrieb im eigenen Rechenzentrum. Public Cloud: Betrieb bei einem Anbieter für viele Kunden. Private Cloud: exklusiv für einen Kunden. Hybrid: Kombination.", "x": "Der Kunde hält sensible Daten On-Premises und nutzt die Public Cloud für Testsysteme. Das ist ein Hybrid-Modell."}, {"id": "itw-itil-im-angebot", "c": "itw", "t": "ITIL im Angebot", "e": "Viele Kunden fordern Prozesse nach ITIL, zum Beispiel für Incident, Problem und Change. Zertifikate und beschriebene Abläufe dienen als Nachweis.", "x": "Im Konzept zeigst du, wie ein Incident vom Eingang bis zur Lösung läuft, mit Zeiten und Rollen."}, {"id": "itw-proof-of-concept-poc-und-pilot", "c": "itw", "t": "Proof of Concept (PoC) und Pilot", "e": "Ein PoC zeigt, dass eine Lösung technisch funktioniert. Ein Pilot erprobt sie im kleinen Rahmen mit echten Nutzern.", "x": "Vor dem Rollout für 2.000 Nutzer läuft ein Pilot mit 50 Anwendern in einer Abteilung."}, {"id": "itw-migration", "c": "itw", "t": "Migration", "e": "Der Umzug von Daten oder Systemen auf eine neue Plattform. Der Aufwand wird oft unterschätzt, deshalb gehören Annahmen und ein Risikozuschlag in die Kalkulation.", "x": "Der Kunde nennt 300 Postfächer, tatsächlich sind es 450 mit Archiven. Ohne Annahme im Angebot entsteht Mehraufwand."}, {"id": "itw-lizenzmodelle", "c": "itw", "t": "Lizenzmodelle", "e": "Named User: Lizenz für eine bestimmte Person. Concurrent User: Lizenz für gleichzeitige Nutzer. Subscription: Miete pro Zeitraum. Perpetual: einmaliger Kauf.", "x": "500 Mitarbeiter, aber nie mehr als 120 gleichzeitig aktiv: Concurrent-Lizenzen können deutlich günstiger sein."}, {"id": "itw-iso-27001-und-bsi-it-grundschutz", "c": "itw", "t": "ISO 27001 und BSI IT-Grundschutz", "e": "Standards für Informationssicherheit. Auftraggeber fordern entsprechende Zertifikate häufig als Eignungsnachweis.", "x": "Die Ausschreibung verlangt ein gültiges ISO-27001-Zertifikat. Du prüfst früh, ob es vorliegt und welchen Geltungsbereich es hat."}, {"id": "zus-subject-matter-expert-sme", "c": "zus", "t": "Subject Matter Expert (SME)", "e": "Ein Fachexperte, der Inhalte für das Angebot liefert, zum Beispiel für Technik, Sicherheit oder Betrieb. Der Bid Manager steuert, sammelt und prüft.", "x": "Der Netzwerkexperte liefert den Text zur Architektur. Du fragst nach, ob er zu den Anforderungen aus der Ausschreibung passt."}, {"id": "zus-interne-deadlines", "c": "zus", "t": "Interne Deadlines", "e": "Eigene Fristen vor der Abgabefrist, damit Review, Freigabe und Korrekturen Platz haben. Jede Zulieferung bekommt einen Termin und einen Namen.", "x": "Externe Frist: 20.03. Interne Frist für Texte: 10.03. Wer nicht liefert, wird am 08.03. erinnert."}, {"id": "zus-freigabeprozess-approval", "c": "zus", "t": "Freigabeprozess (Approval)", "e": "Ab bestimmten Preis- oder Risikohöhen müssen Führung, Legal und Finance das Angebot freigeben. Die Freigabe braucht Zeit und gehört in den Plan.", "x": "Angebote über 500.000 € gehen an die Geschäftsleitung. Du planst dafür zwei Arbeitstage ein."}, {"id": "zus-feature-advantage-benefit-fab", "c": "zus", "t": "Feature, Advantage, Benefit (FAB)", "e": "Ein Produktmerkmal (Feature) wird zu einem Vorteil (Advantage) und dann zum Nutzen für den Kunden (Benefit). Im Angebot zählt der Nutzen.", "x": "Feature: 24×7-Monitoring. Vorteil: Störungen fallen früh auf. Nutzen: Ihre Mitarbeiter können jederzeit arbeiten."}, {"id": "zus-bieterpraesentation-orals", "c": "zus", "t": "Bieterpräsentation (Orals)", "e": "Ein Termin, bei dem du dein Angebot vor dem Auftraggeber präsentierst. Oft gibt es feste Zeiten und Bewertungskriterien.", "x": "30 Minuten Präsentation, 30 Minuten Fragen. Du übst im Team, wer was erklärt und wie ihr kritische Fragen beantwortet."}, {"id": "zus-bafo-best-and-final-offer", "c": "zus", "t": "BAFO (Best and Final Offer)", "e": "Das letzte, verbesserte Angebot nach Verhandlungen. Danach wird entschieden.", "x": "Der Kunde bittet um ein BAFO bis Freitag. Ihr klärt vorher, wie weit ihr beim Preis und bei Leistungen gehen dürft."}, {"id": "zus-verhandeln-nach-interessen", "c": "zus", "t": "Verhandeln nach Interessen", "e": "Statt auf Positionen zu beharren, fragst du nach den Interessen dahinter. So entstehen Lösungen, bei denen beide gewinnen.", "x": "Der Kunde fordert 10 % Rabatt. Eigentlich geht es ihm um Budgetgrenzen im laufenden Jahr, und eine gestaffelte Zahlung löst das."}, {"id": "zus-versionierung-von-dokumenten", "c": "zus", "t": "Versionierung von Dokumenten", "e": "Klare Dateinamen und Stände verhindern, dass im Team mit alten Fassungen gearbeitet wird.", "x": "Angebot_Kunde_V07_2026-03-12 ist die Arbeitsfassung. Alles andere liegt im Archivordner."}, {"id": "ver-lead-und-opportunity", "c": "ver", "t": "Lead und Opportunity", "e": "Ein Lead ist ein möglicher Interessent. Eine Opportunity ist eine konkrete Verkaufschance mit Bedarf, Budget und Zeitrahmen.", "x": "Ein Messekontakt ist ein Lead. Fragt der Kunde nach einem Angebot für 300 Arbeitsplätze, ist es eine Opportunity."}, {"id": "ver-pipeline", "c": "ver", "t": "Pipeline", "e": "Die Gesamtheit aller offenen Opportunities mit Wert und Phase. Sie zeigt, was im Vertrieb in Arbeit ist.", "x": "Die Pipeline enthält 12 Opportunities mit einem Gesamtvolumen von 3,2 Mio. €."}, {"id": "ver-forecast-gewichtete-pipeline", "c": "ver", "t": "Forecast (gewichtete Pipeline)", "e": "Eine Prognose des erwarteten Umsatzes: Volumen × Gewinnwahrscheinlichkeit, summiert über alle Opportunities.", "x": "Opportunity 200.000 € mit 30 % Wahrscheinlichkeit zählt mit 60.000 € in den Forecast."}, {"id": "ver-hit-rate-gewinnquote", "c": "ver", "t": "Hit Rate (Gewinnquote)", "e": "Der Anteil der gewonnenen Angebote an allen abgegebenen. Sie zeigt, wie treffsicher ausgewählt und angeboten wird.", "x": "6 Zuschläge bei 24 Angeboten ergeben eine Hit Rate von 25 %."}, {"id": "ver-bant", "c": "ver", "t": "BANT", "e": "Ein Raster zur Qualifizierung: Budget, Authority (Entscheider), Need (Bedarf), Timeline (Zeitplan).", "x": "Der Kunde hat Bedarf und Budget, aber der Entscheider ist unbekannt. Du klärst zuerst, wer entscheidet."}, {"id": "ver-win-loss-analyse", "c": "ver", "t": "Win/Loss-Analyse", "e": "Die systematische Auswertung von Gewinnen und Niederlagen: Warum wurden wir gewählt, warum nicht? Sie verbessert künftige Angebote.", "x": "Von den letzten 10 verlorenen Angeboten lag in 6 der Preis zu hoch. Das ist ein Hinweis für die Kalkulation."}, {"id": "ver-key-account-management", "c": "ver", "t": "Key Account Management", "e": "Die gezielte Betreuung strategisch wichtiger Kunden mit langfristigem Plan statt nur Einzelverkäufen.", "x": "Der größte Kunde hat einen festen Ansprechpartner, einen Jahresplan und regelmäßige Gespräche über künftigen Bedarf."}, {"id": "kfm-brutto-und-netto", "c": "kfm", "t": "Brutto und Netto", "e": "Netto ist der Preis ohne Umsatzsteuer, brutto der Preis mit Umsatzsteuer. Der reguläre Satz beträgt 19 %, der ermäßigte 7 %. Angebote an Unternehmen werden meist netto genannt.", "x": "Ein Preis von 10.000 € netto entspricht 11.900 € brutto."}, {"id": "kfm-skonto", "c": "kfm", "t": "Skonto", "e": "Ein Preisnachlass, wenn eine Rechnung innerhalb einer kurzen Frist bezahlt wird.", "x": "Rechnung über 2.000 € mit „2 % Skonto bei Zahlung in 10 Tagen“: Du zahlst nur 1.960 €."}, {"id": "kfm-tco-total-cost-of-ownership", "c": "kfm", "t": "TCO (Total Cost of Ownership)", "e": "Die Gesamtkosten über die Lebensdauer: Anschaffung, Betrieb, Support, Energie und Entsorgung. Ein starkes Argument, wenn dein Angebot im Kaufpreis teurer ist.", "x": "Die Lösung kostet 20 % mehr in der Anschaffung, spart aber über 5 Jahre 35 % im Betrieb."}, {"id": "kfm-roi-return-on-investment", "c": "kfm", "t": "ROI (Return on Investment)", "e": "Er zeigt, ob sich eine Anschaffung lohnt: (Gewinn − Investition) ÷ Investition.", "x": "Eine Automatisierung kostet 10.000 € und spart 15.000 €. Der Gewinn beträgt 5.000 €, der ROI also 50 %."}, {"id": "kfm-capex-und-opex", "c": "kfm", "t": "Capex und Opex", "e": "Capex sind Investitionsausgaben (Anschaffung von Vermögen). Opex sind laufende Betriebskosten. Kunden achten darauf, aus welchem Budget bezahlt wird.", "x": "Ein Server wird gekauft (Capex). Die Cloud-Lösung wird monatlich bezahlt (Opex). Für den Kunden gelten unterschiedliche Budgets."}, {"id": "kfm-zahlungsplan-und-meilensteinzahlung", "c": "kfm", "t": "Zahlungsplan und Meilensteinzahlung", "e": "Die Vergütung wird in Teilen fällig, meist nach Projektphasen. Das schützt die Liquidität beider Seiten.", "x": "30 % bei Vertragsstart, 40 % nach Abnahme der Phase 1, 30 % nach Endabnahme."}, {"id": "kfm-zahlungsziel", "c": "kfm", "t": "Zahlungsziel", "e": "Die Frist, innerhalb derer eine Rechnung zu bezahlen ist. Längere Zahlungsziele belasten die Liquidität des Anbieters.", "x": "Zahlbar innerhalb von 30 Tagen netto. Für Skonto gelten 10 Tage."}, {"id": "itil-incident", "c": "itil", "t": "Incident", "e": "Eine ungeplante Unterbrechung eines Services oder eine Verschlechterung seiner Qualität. Ziel des Incident Managements ist, den normalen Betrieb so schnell wie möglich wiederherzustellen, nicht die Ursache zu finden.", "x": "Der Mailserver ist seit 9 Uhr nicht erreichbar. Der Service Desk erfasst ein Incident-Ticket, der Support startet den Server neu und die Mails laufen wieder."}, {"id": "itil-problem", "c": "itil", "t": "Problem", "e": "Die unbekannte Ursache eines oder mehrerer Incidents. Das Problem Management sucht diese Ursache und beseitigt sie dauerhaft, damit die Störung nicht wiederkommt.", "x": "Der Mailserver fällt jede Woche aus. Das Problem Management findet heraus, dass ein volles Log-Laufwerk die Ursache ist."}, {"id": "itil-known-error-und-workaround", "c": "itil", "t": "Known Error und Workaround", "e": "Ein Known Error ist ein Problem, dessen Ursache bekannt, aber noch nicht behoben ist. Ein Workaround ist eine vorläufige Lösung, die die Auswirkung mindert, bis die endgültige Lösung kommt.", "x": "Bis das Laufwerk vergrößert ist, löscht ein Skript jede Nacht alte Logs. Das ist der Workaround für den Known Error."}, {"id": "itil-service-request", "c": "itil", "t": "Service Request", "e": "Eine Anfrage eines Nutzers nach etwas Standardisiertem, das keine Störung ist, etwa ein Passwort-Reset, ein neuer Laptop oder ein Zugang. Sie läuft über einen vordefinierten Ablauf.", "x": "Eine neue Kollegin braucht einen Laptop und Zugang zum CRM. Das ist kein Incident, sondern ein Service Request aus dem Servicekatalog."}, {"id": "itil-service-desk", "c": "itil", "t": "Service Desk", "e": "Die zentrale Anlaufstelle (Single Point of Contact) zwischen Dienstleister und Nutzern. Er nimmt Incidents und Service Requests an, löst einfache Fälle selbst und leitet den Rest weiter.", "x": "Ein Angebot beschreibt den Service Desk mit Erreichbarkeit 8×5, Telefon und Portal sowie einer Erstlösungsquote von 70 %."}, {"id": "itil-prioritaet-auswirkung-und-dringlichkeit", "c": "itil", "t": "Priorität: Auswirkung und Dringlichkeit", "e": "Die Priorität eines Tickets ergibt sich aus der Auswirkung (wie viele Nutzer oder wie kritisch) und der Dringlichkeit (wie schnell es gelöst sein muss). Beide werden in einer Prioritätenmatrix kombiniert.", "x": "Hohe Auswirkung (ganze Abteilung) und hohe Dringlichkeit (Monatsabschluss heute) ergeben Priorität 1 mit 4 Stunden Lösungszeit."}, {"id": "itil-major-incident", "c": "itil", "t": "Major Incident", "e": "Ein Incident mit sehr hoher Auswirkung auf das Geschäft. Er bekommt einen eigenen, beschleunigten Ablauf mit eigenem Verantwortlichen und regelmäßiger Kommunikation an Kunde und Management.", "x": "Das ERP-System ist für alle Standorte ausgefallen. Ein Major Incident Manager koordiniert die Teams und informiert den Kunden stündlich."}, {"id": "itil-eskalation-funktional-und-hierarchisch", "c": "itil", "t": "Eskalation: funktional und hierarchisch", "e": "Funktionale Eskalation gibt ein Ticket an eine Stelle mit mehr Fachwissen weiter (1st, 2nd, 3rd Level). Hierarchische Eskalation zieht eine höhere Führungsebene hinzu, etwa wenn eine Frist droht zu reißen.", "x": "Der 1st Level kommt nicht weiter und gibt an die Datenbank-Spezialisten ab (funktional). Weil das SLA in einer Stunde reißt, wird zusätzlich der Teamleiter informiert (hierarchisch)."}, {"id": "itil-change-enablement", "c": "itil", "t": "Change Enablement", "e": "Der Prozess, der Änderungen an Services und Infrastruktur bewertet, genehmigt und plant, damit sie mit geringem Risiko umgesetzt werden. ITIL unterscheidet Standard-, normale und Notfall-Changes.", "x": "Ein Server-Patch ist ein vorab genehmigter Standard-Change. Ein neues Firewall-Konzept ist ein normaler Change und braucht eine Bewertung."}, {"id": "itil-cab-change-advisory-board", "c": "itil", "t": "CAB (Change Advisory Board)", "e": "Ein Gremium, das größere Changes vor der Umsetzung bewertet: Nutzen, Risiko, Ressourcen und Zeitpunkt. Es berät den Change-Verantwortlichen bei der Genehmigung.", "x": "Das CAB tagt jeden Dienstag und gibt die Datenbank-Migration für das Wochenende frei, weil dann die wenigsten Nutzer arbeiten."}, {"id": "itil-service-level-management", "c": "itil", "t": "Service Level Management", "e": "Vereinbart mit dem Kunden messbare Servicequalität, überwacht sie und berichtet darüber. Ergebnis sind SLAs, regelmäßige Service-Reports und Service-Reviews.", "x": "Monatlich bekommt der Kunde einen Report: Verfügbarkeit 99,8 %, 96 % der Tickets in der Frist gelöst. Im Quartals-Review werden Abweichungen besprochen."}, {"id": "itil-ola-und-underpinning-contract", "c": "itil", "t": "OLA und Underpinning Contract", "e": "Ein OLA (Operational Level Agreement) ist eine interne Vereinbarung zwischen Teams des Dienstleisters. Ein Underpinning Contract ist ein Vertrag mit einem externen Lieferanten. Beide stützen das SLA zum Kunden.", "x": "Das SLA verspricht 4 Stunden Lösungszeit. Das Netzwerkteam sagt intern 2 Stunden zu (OLA), der Hardware-Lieferant tauscht Teile in 3 Stunden (Underpinning Contract)."}, {"id": "itil-servicekatalog", "c": "itil", "t": "Servicekatalog", "e": "Eine strukturierte Liste aller Services, die ein Dienstleister aktuell anbietet, mit Beschreibung, Leistungsumfang, Servicezeiten und oft Preisen. Nutzer bestellen daraus.", "x": "Im Servicekatalog stehen „Arbeitsplatz Standard“, „Arbeitsplatz Entwicklung“ und „Zugang VPN“, jeweils mit Lieferzeit und monatlichem Preis."}, {"id": "itil-cmdb-und-configuration-item-ci", "c": "itil", "t": "CMDB und Configuration Item (CI)", "e": "Ein Configuration Item ist jede Komponente, die für einen Service verwaltet werden muss, etwa Server, Software oder Vertrag. Die CMDB ist die Datenbank mit allen CIs und ihren Beziehungen.", "x": "Fällt ein Speichersystem aus, zeigt die CMDB sofort, welche drei Anwendungen davon abhängen und welche Kunden betroffen sind."}, {"id": "itil-service-value-system-und-wertschoepfungs", "c": "itil", "t": "Service Value System und Wertschöpfungskette", "e": "ITIL 4 beschreibt, wie alle Teile einer Organisation zusammen Wert schaffen. Kern ist die Service Value Chain mit sechs Aktivitäten: Plan, Improve, Engage, Design & Transition, Obtain/Build, Deliver & Support.", "x": "Ein Kundenwunsch nach einem neuen Portal läuft über Engage (Anforderung aufnehmen), Design & Transition, Obtain/Build bis Deliver & Support."}, {"id": "itil-itil-leitprinzipien", "c": "itil", "t": "ITIL-Leitprinzipien", "e": "ITIL 4 nennt sieben Leitprinzipien: Fokus auf Wert, dort beginnen, wo man steht, iterativ mit Feedback vorgehen, Zusammenarbeit und Transparenz, ganzheitlich denken, einfach und praktisch bleiben, optimieren und automatisieren.", "x": "Statt ein neues Ticketsystem zu kaufen, prüft das Team erst, was das alte schon kann. Das ist „dort beginnen, wo man steht“."}, {"id": "itil-continual-improvement-kvp", "c": "itil", "t": "Continual Improvement (KVP)", "e": "Die laufende Verbesserung von Services und Prozessen in kleinen Schritten. ITIL beschreibt dafür ein Modell: Vision, Ist-Stand, Ziel, Plan, Umsetzung, Messung, Verankerung.", "x": "Der Service Desk misst eine Erstlösungsquote von 55 %, setzt sich 65 % als Ziel und baut dafür eine Wissensdatenbank auf."}, {"id": "itil-mttr-und-mtbf", "c": "itil", "t": "MTTR und MTBF", "e": "MTTR (Mean Time to Repair/Restore) ist die durchschnittliche Zeit bis zur Wiederherstellung nach einer Störung. MTBF (Mean Time Between Failures) ist die durchschnittliche Zeit zwischen zwei Störungen. Kleine MTTR und große MTBF sind gut.", "x": "Drei Ausfälle in 90 Tagen mit zusammen 6 Stunden Reparatur: MTTR 2 Stunden, MTBF rund 30 Tage."}, {"id": "itil-it-service-continuity-rto-und-rpo", "c": "itil", "t": "IT Service Continuity, RTO und RPO", "e": "IT Service Continuity Management sorgt dafür, dass Services nach einem Katastrophenfall wieder anlaufen. RTO ist die maximal erlaubte Ausfallzeit, RPO der maximal erlaubte Datenverlust in Zeit.", "x": "RTO 4 Stunden und RPO 15 Minuten heißen: Nach einem Rechenzentrumsausfall läuft das System nach höchstens 4 Stunden wieder, mit Daten von höchstens 15 Minuten vor dem Ausfall."}, {"id": "itil-release-und-deployment-management", "c": "itil", "t": "Release und Deployment Management", "e": "Release Management plant und bündelt neue oder geänderte Funktionen zu Releases. Deployment Management bringt sie technisch in die Zielumgebung, etwa per Rollout oder schrittweiser Verteilung.", "x": "Version 2.4 mit drei neuen Funktionen wird als Release geplant und dann zuerst für 10 % der Nutzer ausgerollt, bevor alle es bekommen."}, {"id": "itil-wissensmanagement", "c": "itil", "t": "Wissensmanagement", "e": "Sorgt dafür, dass Wissen zu Services, Fehlern und Lösungen gesammelt, gepflegt und schnell gefunden wird, zum Beispiel in einer Wissensdatenbank mit Lösungsartikeln.", "x": "Ein Lösungsartikel zum häufigsten Druckerfehler senkt die Bearbeitungszeit im 1st Level von 20 auf 5 Minuten."}, {"id": "itil-kapazitaets-und-performance-management", "c": "itil", "t": "Kapazitäts- und Performance-Management", "e": "Stellt sicher, dass Services genug Kapazität haben, um die vereinbarte Leistung heute und künftig zu bringen. Dazu gehören Messung, Prognose und rechtzeitige Erweiterung.", "x": "Die Speicherauslastung wächst jeden Monat um 4 %. Bei 80 % wird rechtzeitig erweitert, bevor der Service langsamer wird."}, {"id": "pm-magisches-dreieck", "c": "pm", "t": "Magisches Dreieck", "e": "Die drei Zielgrößen eines Projekts: Leistung (Umfang und Qualität), Zeit und Kosten. Sie hängen voneinander ab: Ändert sich eine, müssen sich meist die anderen mit ändern.", "x": "Der Kunde will zwei Funktionen mehr. Ohne mehr Budget oder mehr Zeit geht das nicht, oder es leidet die Qualität."}, {"id": "pm-projektauftrag-project-charter", "c": "pm", "t": "Projektauftrag (Project Charter)", "e": "Das Dokument, mit dem ein Projekt offiziell startet. Es nennt Ziel, Umfang, Budget, Termine, Projektleitung und Auftraggeber und gibt der Projektleitung ihre Befugnisse.", "x": "Der Vorstand unterschreibt den Projektauftrag: Einführung CRM bis 30.06., Budget 250.000 €, Projektleitung Frau Klein."}, {"id": "pm-smart-ziele", "c": "pm", "t": "SMART-Ziele", "e": "Ziele sollen spezifisch, messbar, attraktiv (oder akzeptiert), realistisch und terminiert sein. So lässt sich am Ende klar prüfen, ob das Ziel erreicht ist.", "x": "„Die Durchlaufzeit von Angeboten sinkt bis Ende Q3 von 15 auf 10 Arbeitstage“ ist SMART, „Angebote sollen schneller werden“ nicht."}, {"id": "pm-stakeholderanalyse", "c": "pm", "t": "Stakeholderanalyse", "e": "Alle Personen und Gruppen, die ein Projekt beeinflussen oder davon betroffen sind, werden erfasst und nach Einfluss und Einstellung bewertet. Daraus folgt, wie man sie einbindet.", "x": "Der Betriebsrat hat großen Einfluss und ist skeptisch. Er wird deshalb früh informiert und in Workshops eingebunden."}, {"id": "pm-projektstrukturplan-psp", "c": "pm", "t": "Projektstrukturplan (PSP)", "e": "Die vollständige, hierarchische Zerlegung des Projektumfangs in Teilaufgaben bis hinunter zu Arbeitspaketen. Englisch heißt er Work Breakdown Structure (WBS). Was nicht im PSP steht, gehört nicht zum Projekt.", "x": "Das Projekt „Umzug Rechenzentrum“ zerfällt in Planung, Netzwerk, Server, Tests und Abnahme, jedes davon in einzelne Arbeitspakete."}, {"id": "pm-arbeitspaket", "c": "pm", "t": "Arbeitspaket", "e": "Die kleinste Einheit im Projektstrukturplan. Es hat ein klares Ergebnis, einen Verantwortlichen, einen Aufwand und einen Termin und lässt sich so planen und steuern.", "x": "Arbeitspaket „Firewall-Regeln migrieren“: verantwortlich Herr Weber, 6 Personentage, fertig bis KW 14."}, {"id": "pm-meilenstein", "c": "pm", "t": "Meilenstein", "e": "Ein Ereignis mit besonderer Bedeutung im Projekt, etwa das Ende einer Phase oder eine Freigabe. Ein Meilenstein hat keine Dauer und dient als Prüfpunkt.", "x": "Meilenstein „Fachkonzept abgenommen“ am 15.03.: Erst danach darf die Entwicklung starten."}, {"id": "pm-kritischer-pfad", "c": "pm", "t": "Kritischer Pfad", "e": "Die längste Kette voneinander abhängiger Vorgänge im Projekt. Jede Verzögerung auf diesem Pfad verschiebt direkt das Projektende, weil die Vorgänge dort keinen Puffer haben.", "x": "Hardware bestellen, liefern, installieren und testen liegen auf dem kritischen Pfad. Kommt die Lieferung eine Woche später, verschiebt sich der Go-live um eine Woche."}, {"id": "pm-puffer-gesamtpuffer-und-freier-puffer", "c": "pm", "t": "Puffer (Gesamtpuffer und freier Puffer)", "e": "Die Zeit, um die sich ein Vorgang verschieben darf. Beim Gesamtpuffer bleibt das Projektende gleich, beim freien Puffer auch der früheste Start des Nachfolgers. Auf dem kritischen Pfad ist der Puffer null.", "x": "Die Schulungsunterlagen haben 5 Tage Gesamtpuffer: Werden sie 3 Tage später fertig, ändert sich der Go-live nicht."}, {"id": "pm-gantt-diagramm", "c": "pm", "t": "Gantt-Diagramm", "e": "Ein Balkenplan, der Vorgänge als Balken auf einer Zeitachse zeigt, dazu Abhängigkeiten und Meilensteine. Er macht Dauer, Reihenfolge und Überschneidungen auf einen Blick sichtbar.", "x": "Im Gantt-Diagramm sieht man, dass Test und Schulung parallel in KW 20 laufen und dieselbe Person brauchen."}, {"id": "pm-raci-matrix", "c": "pm", "t": "RACI-Matrix", "e": "Klärt für jede Aufgabe die Rollen: Responsible (führt aus), Accountable (trägt die Verantwortung, genau eine Person), Consulted (wird gefragt) und Informed (wird informiert).", "x": "Angebotspreis: Responsible ist die Kalkulation, Accountable der Vertriebsleiter, Consulted der Einkauf, Informed die Geschäftsführung."}, {"id": "pm-risikomanagement-im-projekt", "c": "pm", "t": "Risikomanagement im Projekt", "e": "Risiken werden erkannt, nach Eintrittswahrscheinlichkeit und Auswirkung bewertet und mit Maßnahmen versehen: vermeiden, vermindern, übertragen oder akzeptieren. Das Ergebnis steht im Risikoregister.", "x": "Risiko „Schlüsselentwickler fällt aus“: Wahrscheinlichkeit mittel, Auswirkung hoch. Maßnahme: Wissen auf zwei Personen verteilen (vermindern)."}, {"id": "pm-scope-creep", "c": "pm", "t": "Scope Creep", "e": "Das schleichende Ausweiten des Projektumfangs durch viele kleine Zusatzwünsche, ohne dass Zeit und Budget angepasst werden. Dagegen hilft ein sauberes Change-Verfahren.", "x": "Jede Woche kommt „nur noch ein kleines Feld“ dazu. Nach drei Monaten fehlen 40 Personentage, die nie beauftragt wurden."}, {"id": "pm-earned-value-analyse", "c": "pm", "t": "Earned Value Analyse", "e": "Vergleicht geplanten Wert (PV), erbrachten Wert (EV) und Ist-Kosten (AC). Daraus folgen Termintreue SPI = EV ÷ PV und Kostentreue CPI = EV ÷ AC. Werte unter 1 bedeuten Verzug oder Überschreitung.", "x": "PV 100.000 €, EV 80.000 €, AC 100.000 €: SPI 0,8 (hinter dem Plan) und CPI 0,8 (teurer als geplant)."}, {"id": "pm-wasserfall-und-agiles-vorgehen", "c": "pm", "t": "Wasserfall und agiles Vorgehen", "e": "Beim Wasserfall laufen Phasen nacheinander ab, der Umfang ist vorab festgelegt. Agil wird in kurzen Zyklen geliefert, der Umfang darf sich ändern, Zeit und Budget je Zyklus sind fest.", "x": "Ein Rechenzentrumsumzug mit festen Anforderungen passt zum Wasserfall. Ein neues Kundenportal, bei dem Nutzerfeedback zählt, passt zu agil."}, {"id": "pm-scrum-rollen-und-events", "c": "pm", "t": "Scrum: Rollen und Events", "e": "Scrum hat drei Verantwortlichkeiten: Product Owner (Wert und Backlog), Scrum Master (Prozess und Hindernisse) und Developers (Umsetzung). Events sind Sprint, Sprint Planning, Daily Scrum, Sprint Review und Retrospektive.", "x": "Im Daily Scrum sagt eine Entwicklerin, dass der Testzugang fehlt. Der Scrum Master kümmert sich darum, das Hindernis zu beseitigen."}, {"id": "pm-product-backlog-und-definition-of-done", "c": "pm", "t": "Product Backlog und Definition of Done", "e": "Das Product Backlog ist die geordnete Liste aller Anforderungen, gepflegt vom Product Owner. Die Definition of Done legt fest, wann ein Eintrag wirklich fertig ist, etwa getestet und dokumentiert.", "x": "Eine Funktion ist programmiert, aber nicht getestet. Laut Definition of Done ist sie damit nicht fertig und zählt nicht im Sprint Review."}, {"id": "pm-kanban-und-wip-limit", "c": "pm", "t": "Kanban und WIP-Limit", "e": "Kanban macht Arbeit auf einem Board mit Spalten sichtbar. Ein WIP-Limit (Work in Progress) begrenzt, wie viele Aufgaben gleichzeitig in einer Spalte sein dürfen. So fließt Arbeit schneller durch.", "x": "Die Spalte „In Prüfung“ hat ein WIP-Limit von 3. Ist sie voll, hilft das Team erst beim Prüfen, bevor es Neues anfängt."}, {"id": "pm-lastenheft-und-pflichtenheft", "c": "pm", "t": "Lastenheft und Pflichtenheft", "e": "Das Lastenheft beschreibt, was der Auftraggeber will (Anforderungen). Das Pflichtenheft beschreibt, wie der Auftragnehmer es umsetzen wird. Es entsteht als Antwort auf das Lastenheft.", "x": "Im Lastenheft steht „Rechnungen sollen digital freigegeben werden“. Im Pflichtenheft steht, mit welchem System, welchen Workflows und welchen Rollen."}, {"id": "pm-lenkungsausschuss-steering-committee", "c": "pm", "t": "Lenkungsausschuss (Steering Committee)", "e": "Das oberste Entscheidungsgremium eines Projekts, besetzt mit Auftraggeber und Führungskräften. Es trifft Grundsatzentscheidungen, gibt Phasen frei und entscheidet bei Eskalationen.", "x": "Das Projekt braucht 50.000 € mehr. Die Projektleitung legt drei Optionen vor, der Lenkungsausschuss entscheidet."}, {"id": "pm-statusbericht-mit-ampel", "c": "pm", "t": "Statusbericht mit Ampel", "e": "Ein regelmäßiger Bericht über Fortschritt, Termine, Kosten und Risiken. Eine Ampel zeigt den Zustand je Bereich: Grün im Plan, Gelb gefährdet, Rot nicht mehr im Plan.", "x": "Termine gelb, weil eine Lieferung eine Woche hängt. Kosten grün, Qualität grün. Dazu die geplante Gegenmaßnahme."}, {"id": "pm-prince2-und-pmbok", "c": "pm", "t": "PRINCE2 und PMBOK", "e": "PRINCE2 ist eine prozessorientierte Projektmanagement-Methode aus Großbritannien mit festen Rollen, Phasen und Prinzipien. Der PMBOK Guide des PMI ist ein Standard, der Wissensgebiete und Praktiken beschreibt.", "x": "Öffentliche Auftraggeber in Großbritannien verlangen oft PRINCE2. In Ausschreibungen werden auch PMP-Zertifikate (PMI) als Qualifikation genannt."}, {"id": "pm-moscow-priorisierung", "c": "pm", "t": "MoSCoW-Priorisierung", "e": "Anforderungen werden in Must have, Should have, Could have und Won't have (this time) eingeteilt. So ist klar, was auf jeden Fall kommt und was bei Zeitdruck wegfallen kann.", "x": "Login und Rechnungsansicht sind Must, Export als PDF ist Should, Dunkelmodus ist Could, die App-Version ist Won't für dieses Release."}, {"id": "pm-projektabschluss", "c": "pm", "t": "Projektabschluss", "e": "Die letzte Phase: Ergebnisse werden abgenommen und übergeben, Verträge und Budgets abgeschlossen, Erfahrungen gesichert und das Team entlastet. Ohne formalen Abschluss laufen Projekte oft endlos weiter.", "x": "Nach der Abnahme übergibt das Projekt den Betrieb an den Service Desk, schließt die Bestellungen und hält einen Abschluss-Workshop."}];
+const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const CN=Object.fromEntries(CATS);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtD=ts=>new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
+const GOALS=['Neu als Bid Manager','Bewerbung vorbereiten','Wissen auffrischen','Prüfung oder Zertifikat'];
+const LV=[[0,'Einsteiger'],[40,'Fortgeschritten'],[65,'Profi'],[85,'Experte']];
+const lvl=p=>p==null?'Noch offen':LV.filter(l=>p>=l[0]).pop()[1];
+const TN={place:'Einstufungstest',quick:'Schnelltest',topic:'Thementest',big:'Großer Test'};
+const QL={def:'Welcher Begriff ist gemeint?',ex:'Zu welchem Begriff passt dieses Beispiel?',term:'Was beschreibt diesen Begriff am besten?'};
+
+/* ---------- Speicher und Abgleich ---------- */
+const KEY='bid-lernapp-v1';
+const blank=()=>({profile:null,cards:{},days:[],results:[],resetAt:0});
+const norm=o=>{const b=blank();if(!o||typeof o!=='object')return b;return{profile:o.profile&&typeof o.profile==='object'?{...o.profile}:null,cards:o.cards&&typeof o.cards==='object'?{...o.cards}:{},days:Array.isArray(o.days)?o.days.slice():[],results:Array.isArray(o.results)?o.results.slice():[],resetAt:+o.resetAt||0}};
+let S=(()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){return blank()}})();
+function merge(a,b){
+  const r=blank();
+  r.resetAt=Math.max(a.resetAt,b.resetAt);
+  const pa=a.profile,pb=b.profile;
+  r.profile=!pa?pb:!pb?pa:((pa.u||0)>=(pb.u||0)?pa:pb);
+  if(r.profile&&(r.profile.u||0)<r.resetAt)r.profile=null;
+  const m=new Map();
+  for(const x of[...a.results,...b.results])if(x&&x.id&&x.ts>r.resetAt)m.set(x.id,x);
+  r.results=[...m.values()].sort((x,y)=>x.ts-y.ts).slice(-150);
+  for(const src of[a.cards,b.cards])for(const k in src){const v=src[k];if(!Array.isArray(v)||!byId[k]||v[1]<=r.resetAt)continue;if(!r.cards[k]||r.cards[k][1]<v[1])r.cards[k]=v}
+  const rd=r.resetAt?dstr(new Date(r.resetAt)):'';
+  r.days=[...new Set([...a.days,...b.days])].filter(d=>d>=rd).sort().slice(-400);
+  return r;
+}
+const sig=o=>JSON.stringify([o.profile,o.results.map(r=>r.id),Object.keys(o.cards).sort().map(k=>[k,o.cards[k]]),o.days,o.resetAt]);
+let ref=null,synced=false,writing=false,again=false,pushT=0,syncState='local';
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function persist(){saveLocal();clearTimeout(pushT);pushT=setTimeout(push,1200)}
+async function push(){
+  if(!ref||!synced)return;
+  if(writing){again=true;return}
+  writing=true;
+  const body=JSON.parse(JSON.stringify(S));
+  try{await ref.set(body)}catch(e){
+    if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*900));try{await ref.set(body)}catch(_){setSync('offline')}}
+    else setSync('offline');
+  }
+  writing=false;
+  if(again){again=false;push()}
+}
+function setSync(s){syncState=s;const el=$('#sync');if(el){el.className='sync'+(s==='ok'?' ok':'');el.lastChild.textContent=SYNC[s]}}
+const SYNC={local:'Gespeichert auf diesem Gerät',loading:'Verbinde mit deinem Claude-Konto …',ok:'Gespeichert in deinem Claude-Konto, auf Handy und Computer gleich',offline:'Gerade keine Verbindung, gespeichert auf diesem Gerät'};
+async function initSync(){
+  if(!window.claude?.use)return;
+  try{
+    const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();
+    if(!id)return;
+    ref=db.doc('data/users/'+id+'/main');
+    setSync('loading');
+    const t=setTimeout(()=>{if(!synced)setSync('offline')},10000);
+    ref.onSnapshot(snap=>{
+      if(snap.metadata.fromCache)return;
+      clearTimeout(t);
+      const R=snap.exists?norm(snap.data()):blank();
+      const M=merge(S,R);
+      const changed=sig(M)!==sig(S);
+      S=M;saveLocal();synced=true;setSync('ok');
+      if(sig(M)!==sig(R))push();
+      if(changed&&V.name!=='quiz'&&V.name!=='learn-s')render();
+    },()=>{clearTimeout(t);setSync('offline')});
+  }catch(e){setSync('local')}
+}
+function markDay(){const d=dstr(new Date());if(!S.days.includes(d))S.days.push(d)}
+
+/* ---------- Auswertung ---------- */
+function topicScore(cat){let c=0,n=0;for(let i=S.results.length-1;i>=0&&n<20;i--){const t=S.results[i].t&&S.results[i].t[cat];if(t){c+=t[0];n+=t[1]}}return n?Math.round(c/n*100):null}
+function overview(){const tops=CATS.map(([id,name])=>({id,name,s:topicScore(id)}));const k=tops.filter(t=>t.s!=null);return{tops,s:k.length?Math.round(k.reduce((a,t)=>a+t.s,0)/k.length):null,known:k.length}}
+const box=id=>(S.cards[id]&&S.cards[id][0])||0;
+const seen=id=>(S.cards[id]&&S.cards[id][1])||0;
+const known=cat=>CARDS.filter(c=>(!cat||c.c===cat)&&box(c.id)>=2).length;
+function streak(){const set=new Set(S.days);const d=new Date();let n=0;if(!set.has(dstr(d)))d.setDate(d.getDate()-1);while(set.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
+function maxStreak(){let best=0,run=0,prev=null;for(const s of S.days){const d=new Date(s+'T12:00:00');if(prev&&Math.round((d-prev)/864e5)===1)run++;else run=1;best=Math.max(best,run);prev=d}return best}
+function errIds(){const out=new Set();for(const r of S.results.slice(-5))for(const id of r.w||[])if(byId[id]&&seen(id)<r.ts)out.add(id);return[...out]}
+const BADGES=[
+  ['Einstufung gemacht','Den Einstufungstest abgeschlossen',()=>S.results.some(r=>r.k==='place')],
+  ['Volltreffer','Ein Test mit 100 %',()=>S.results.some(r=>r.p===100)],
+  ['Drei Tage dran','3 Tage in Folge gelernt',()=>maxStreak()>=3],
+  ['Eine Woche dran','7 Tage in Folge gelernt',()=>maxStreak()>=7],
+  ['Testroutine','10 Tests abgeschlossen',()=>S.results.length>=10],
+  ['50 Karten sicher','50 Karten mindestens zweimal gewusst',()=>known()>=50],
+  ['Profi überall','Alle Themen ab 65 Punkten',()=>overview().tops.every(t=>t.s!=null&&t.s>=65)],
+  ['Alle Karten sicher','Jede Karte mindestens zweimal gewusst',()=>known()===CARDS.length],
+];
+
+/* ---------- Fragen bauen ---------- */
+function keys(t){const out=[];(t.match(/\(([^)]+)\)/g)||[]).forEach(p=>out.push(...p.slice(1,-1).split(/,| und | oder |\//)));t.replace(/\([^)]*\)/g,'').split(/ und |, |\/|: /).forEach(x=>out.push(x));return out.map(s=>s.trim()).filter(s=>s.length>=2)}
+function mask(text,card){let s=text;for(const k of keys(card.t).sort((a,b)=>b.length-a.length)){const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=k.length<=4?new RegExp('(?<![\\wÄÖÜäöüß])'+e+'(?![\\wÄÖÜäöüß])','g'):new RegExp(e,'gi');s=s.replace(re,'…')}return s}
+function first(t){const p=t.split(/(?<=[.!?])\s+/);return p[0].length<60&&p[1]?p[0]+' '+p[1]:p[0]}
+function mkQ(card,type){
+  const others=CARDS.filter(c=>c!==card);
+  const d=shuffle(others.filter(c=>c.c===card.c)).slice(0,3);
+  while(d.length<3){const x=rnd(others);if(!d.includes(x))d.push(x)}
+  const opts=shuffle([card,...d]);
+  const labels=type==='term'?opts.map(o=>mask(first(o.e),o)):opts.map(o=>o.t);
+  const prompt=type==='term'?card.t:mask(type==='ex'?card.x:card.e,card);
+  return{id:card.id,type,prompt,labels,a:opts.indexOf(card)};
+}
+function pickCards(kind,cat){
+  if(kind==='place'||kind==='big')return shuffle(CATS.flatMap(([id])=>shuffle(CARDS.filter(c=>c.c===id)).slice(0,3)));
+  if(kind==='topic')return shuffle(CARDS.filter(c=>c.c===cat)).slice(0,10);
+  const tops=overview().tops,w=tops.map(t=>110-(t.s==null?50:t.s)),sum=w.reduce((a,b)=>a+b,0),out=[];
+  let guard=0;
+  while(out.length<10&&guard++<500){let r=Math.random()*sum,i=0;while(r>w[i]){r-=w[i];i++}const pool=CARDS.filter(c=>c.c===tops[Math.min(i,tops.length-1)].id&&!out.includes(c));if(pool.length)out.push(rnd(pool))}
+  return out;
+}
+
+/* ---------- Zustand der Ansicht ---------- */
+let V={name:'home'},Q=null,L=null;
+function go(name,extra){V=Object.assign({name},extra||{});render();const m=$('#main');if(m)m.scrollTop=0}
+function startQuiz(kind,cat){Q={kind,cat:cat||null,qs:pickCards(kind,cat).map(c=>mkQ(c,rnd(['def','def','term','ex']))),i:0,picked:null,res:[],quit:false};go('quiz')}
+function finishQuiz(){
+  const t={};let c=0;
+  for(const[id,ok]of Q.res){const k=byId[id].c;t[k]=t[k]||[0,0];t[k][0]+=ok;t[k][1]++;c+=ok}
+  const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),k:Q.kind,cat:Q.cat,c,n:Q.res.length,p:Math.round(c/Q.res.length*100),t,w:Q.res.filter(x=>!x[1]).map(x=>x[0])};
+  S.results.push(r);markDay();persist();Q=null;go('result',{rid:r.id});
+}
+function startLearn(src,cat){
+  let pool=src==='err'?errIds().map(id=>byId[id]):CARDS.filter(c=>!cat||c.c===cat);
+  pool=shuffle(pool).sort((a,b)=>(box(a.id)-box(b.id))||(seen(a.id)-seen(b.id))).slice(0,10);
+  if(!pool.length)return;
+  L={ids:pool.map(c=>c.id),i:0,show:false,ok:0,title:src==='err'?'Fehler wiederholen':cat?CN[cat]:'Gemischt'};go('learn-s');
+}
+function grade(ok){const id=L.ids[L.i];S.cards[id]=[ok?Math.min(box(id)+1,5):0,Date.now()];if(ok)L.ok++;markDay();persist();L.i++;L.show=false;render();const m=$('#main');if(m)m.scrollTop=0}
+
+/* ---------- Bausteine ---------- */
+function ladder(s){
+  const segs=LV.map((l,i)=>[l[1],(LV[i+1]?LV[i+1][0]:100)-l[0],l[0]]);
+  return`<div class="ladderbox"><div class="ladder">${segs.map(([n,w,f])=>`<div style="flex:${w}" class="${s>=f?'on':''}"><i></i><span>${n}</span></div>`).join('')}<span class="mark" style="left:${Math.max(4,Math.min(96,s))}%">Du: ${s}</span></div></div>`;
+}
+const topicRow=t=>`<button class="row" type="button" data-act="topic" data-c="${t.id}"><span class="nm">${esc(t.name)}</span><span class="bar"><i style="width:${t.s||0}%"></i></span><span class="sc">${t.s==null?'–':t.s}</span><span class="sub">${lvl(t.s)} · ${known(t.id)} von ${CARDS.filter(c=>c.c===t.id).length} Karten sicher</span></button>`;
+const cardDetail=c=>{const b=box(c.id);return`<details><summary><span class="dot ${b>=2?'k':b>0||seen(c.id)?'l':''}"></span>${esc(c.t)}</summary><div class="d"><p>${esc(c.e)}</p><p class="ex">${esc(c.x)}</p></div></details>`};
+const legend=`<p class="legend"><span><i class="dot k"></i>sicher</span><span><i class="dot l"></i>in Arbeit</span><span><i class="dot"></i>neu</span></p>`;
+function cmpLine(r){
+  const idx=S.results.indexOf(r),before=S.results.slice(0,idx);
+  const prev=[...before].reverse().find(x=>x.k===r.k&&(r.k!=='topic'||x.cat===r.cat));
+  const out=[];
+  if(prev){const d=r.p-prev.p;out.push(d>0?`<span class="up">+${d} Punkte</span> zum letzten ${TN[r.k]}`:d<0?`<span class="down">${d} Punkte</span> zum letzten ${TN[r.k]}`:`Genauso gut wie beim letzten ${TN[r.k]}`)}
+  if(before.length&&r.p>Math.max(...before.map(x=>x.p)))out.push('<span class="up">Neuer Bestwert</span>');
+  if(before.length){const avg=Math.round(before.reduce((a,x)=>a+x.p,0)/before.length);out.push(`Dein Schnitt bisher: ${avg} %`)}
+  return out;
+}
+
+/* ---------- Ansichten ---------- */
+const VIEWS={
+onb(){return`<div class="onb">
+<span class="tab">Bid Manager Lernapp</span>
+<h2>Lerne die Sprache von Bid Management, ITIL und Projektmanagement</h2>
+<div class="pitch"><div class="fig"><b>${CARDS.length}</b><span>Karteikarten</span></div><div class="fig"><b>${CATS.length}</b><span>Themen</span></div><div class="fig"><b>4</b><span>Level</span></div></div>
+<p class="muted">Leg dein Profil an. Danach kommt ein Einstufungstest mit 30 Fragen (etwa 8 Minuten). Er zeigt dir für jedes Thema, wo du stehst.</p>
+<form id="onbf"><label for="f-name">Dein Name<input id="f-name" type="text" maxlength="40" autocomplete="given-name" required></label>
+<label for="f-goal">Dein Ziel<select id="f-goal">${GOALS.map(g=>`<option>${g}</option>`).join('')}</select></label>
+<button class="btn wide" type="submit" data-next="place">Weiter zum Einstufungstest</button></form>
+<button class="link" type="button" data-act="onb-skip">Profil anlegen und Test später machen</button></div>`},
+
+home(){
+  const o=overview(),p=S.profile;
+  if(!S.results.length)return`<div class="wrap"><section class="hero"><p class="hi">Hallo ${esc(p.name)}</p><h2>Finde heraus, wo du stehst</h2><p>30 Fragen aus allen ${CATS.length} Themen, etwa 8 Minuten. Danach siehst du pro Thema dein Level, von Einsteiger bis Experte.</p><button class="btn" type="button" data-act="start" data-k="place">Einstufungstest starten</button></section>
+<section><h3>Die Themen</h3><div class="rows">${o.tops.map(topicRow).join('')}</div></section></div>`;
+  const place=S.results.find(r=>r.k==='place');
+  const delta=place&&o.s!=null?o.s-place.p:null;
+  const open=o.tops.filter(t=>t.s==null);
+  const weak=open.length?open[0]:[...o.tops].sort((a,b)=>a.s-b.s)[0];
+  return`<div class="wrap">
+<section class="hero"><p class="hi">Hallo ${esc(p.name)}, dein Gesamtstand</p>
+<div class="big"><span class="num">${o.s}</span><span class="of">von 100</span></div>
+<span class="lvl">${lvl(o.s)}</span>
+${ladder(o.s)}
+<p class="muted">${delta==null?'Noch keine Einstufung gemacht.':delta>0?`<span class="up">+${delta} Punkte</span> seit deiner Einstufung am ${fmtD(place.ts)}.`:delta<0?`<span class="down">${delta} Punkte</span> seit deiner Einstufung am ${fmtD(place.ts)}.`:`Gleicher Stand wie bei deiner Einstufung am ${fmtD(place.ts)}.`} ${o.known<CATS.length?`Bewertet sind ${o.known} von ${CATS.length} Themen.`:''}</p></section>
+<section class="figs"><div class="fig"><b>${streak()}</b><span>Tage in Folge</span></div><div class="fig"><b>${known()}</b><span>von ${CARDS.length} Karten sicher</span></div><div class="fig"><b>${S.results.length}</b><span>Tests gemacht</span></div></section>
+<section class="rec"><p class="k">Als Nächstes</p><p class="t">${esc(weak.name)}</p><p class="muted">${weak.s==null?'Dieses Thema ist noch nicht bewertet.':`Dein schwächstes Thema mit ${weak.s} Punkten (${lvl(weak.s)}).`} Erst 10 Karten lernen, dann den Thementest machen.</p>
+<div class="btns"><button class="btn" type="button" data-act="learn" data-c="${weak.id}">10 Karten lernen</button><button class="btn alt" type="button" data-act="start" data-k="topic" data-c="${weak.id}">Thementest</button></div></section>
+<section><h3>Deine Themen</h3><div class="rows">${o.tops.map(topicRow).join('')}</div></section></div>`;
+},
+
+topic(){
+  const id=V.c,cards=CARDS.filter(c=>c.c===id),s=topicScore(id);
+  return`<div class="wrap"><button class="link" type="button" data-act="back">← Zurück</button>
+<section class="hero"><p class="hi">${esc(CN[id])}</p><div class="big"><span class="num">${s==null?'–':s}</span><span class="of">von 100</span></div><span class="lvl">${lvl(s)}</span><p class="muted">${known(id)} von ${cards.length} Karten sicher.</p>
+<div class="btns"><button class="btn" type="button" data-act="learn" data-c="${id}">10 Karten lernen</button><button class="btn alt" type="button" data-act="start" data-k="topic" data-c="${id}">Thementest (10 Fragen)</button></div></section>
+<section><h3>Alle Begriffe</h3>${legend}<div>${cards.map(cardDetail).join('')}</div></section></div>`;
+},
+
+learn(){
+  const e=errIds().length;
+  return`<div class="wrap">
+<section class="hero"><h2>Karteikarten</h2><p>Du siehst den Begriff, überlegst, deckst auf und sagst ehrlich, ob du es wusstest. Karten, die du nicht wusstest, kommen öfter dran.</p>
+<div class="btns"><button class="btn" type="button" data-act="learn">10 Karten gemischt</button><button class="btn alt" type="button" data-act="learn" data-src="err" ${e?'':'disabled'}>Fehler aus Tests (${e})</button></div></section>
+<section><h3>Nach Thema</h3><div class="rows">${CATS.map(([id,name])=>{const n=CARDS.filter(c=>c.c===id).length,k=known(id);return`<button class="row" type="button" data-act="learn" data-c="${id}"><span class="nm">${esc(name)}</span><span class="bar"><i style="width:${Math.round(k/n*100)}%"></i></span><span class="sc">${k}/${n}</span></button>`}).join('')}</div></section>
+<section><h3>Nachschlagen</h3><input id="q" type="search" placeholder="Begriff suchen, z. B. SLA oder Pönale" aria-label="Begriff suchen" autocomplete="off"><div id="hits"></div></section></div>`;
+},
+
+'learn-s'(){
+  if(L.i>=L.ids.length)return`<div class="wrap"><section class="hero"><p class="hi">${esc(L.title)}</p><div class="big"><span class="num">${L.ok}</span><span class="of">von ${L.ids.length} gewusst</span></div><p>${L.ok===L.ids.length?'Alles gewusst. Zeit für einen Test.':'Die Karten, die du nicht wusstest, kommen beim nächsten Mal zuerst.'}</p>
+<div class="btns"><button class="btn" type="button" data-act="learn-again">Noch 10 Karten</button><button class="btn alt" type="button" data-act="go" data-v="learn">Fertig</button></div></section></div>`;
+  const c=byId[L.ids[L.i]];
+  return`<div class="wrap"><div class="qtop"><button class="link" type="button" data-act="go" data-v="learn">Beenden</button><span class="muted">${L.i+1} / ${L.ids.length}</span></div>
+<div class="prog"><i style="width:${L.i/L.ids.length*100}%"></i></div>
+<article class="card"><div class="top"><span>${esc(CN[c.c])}</span><span>${box(c.id)>=2?'sicher':seen(c.id)?'in Arbeit':'neu'}</span></div>
+<div class="bd"><div class="term">${esc(c.t)}</div>${L.show?`<p class="lbl">Erklärung</p><p>${esc(c.e)}</p><p class="lbl">Beispiel</p><p class="ex">${esc(c.x)}</p>`:'<p class="muted">Überleg kurz, was der Begriff bedeutet, und deck dann auf.</p>'}</div></article>
+${L.show?`<div class="btns"><button class="btn alt" type="button" data-act="grade" data-ok="0">Nochmal üben</button><button class="btn" type="button" data-act="grade" data-ok="1">Wusste ich</button></div>`:`<button class="btn wide" type="button" data-act="reveal">Aufdecken</button>`}</div>`;
+},
+
+quiz(){
+  const q=Q.qs[Q.i],c=byId[q.id],done=Q.picked!=null,last=Q.i===Q.qs.length-1;
+  return`<div class="wrap"><div class="qtop"><button class="link ${Q.quit?'danger':''}" type="button" data-act="quit">${Q.quit?'Wirklich abbrechen? Nochmal tippen':'Abbrechen'}</button><span class="muted">${TN[Q.kind]} · ${Q.i+1} / ${Q.qs.length}</span></div>
+<div class="prog"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>
+<p class="qcat">${esc(CN[c.c])} · ${QL[q.type]}</p>
+<div class="prompt ${q.type==='term'?'term':''}">${esc(q.prompt)}</div>
+<div class="opts">${q.labels.map((l,i)=>`<button class="opt ${done?(i===q.a?'ok':i===Q.picked?'no':'dim'):''}" type="button" data-act="ans" data-k="${i}" ${done?'disabled':''}><b>${'ABCD'[i]}</b><span>${esc(l)}</span></button>`).join('')}</div>
+${done?`<div class="fb ${Q.picked===q.a?'ok':'no'}"><b class="h">${Q.picked===q.a?'Richtig.':'Nicht ganz.'}</b><p>${Q.picked===q.a?'':`Richtig ist <b>${esc(c.t)}</b>. `}${esc(c.e)}</p></div>
+<button class="btn wide" type="button" data-act="next">${last?'Auswerten':'Nächste Frage'}</button>`:''}</div>`;
+},
+
+result(){
+  const r=S.results.find(x=>x.id===V.rid);
+  if(!r)return VIEWS.home();
+  const multi=Object.keys(r.t).length>1,place=r.k==='place';
+  const lines=cmpLine(r);
+  const wrong=(r.w||[]).filter(id=>byId[id]);
+  return`<div class="wrap">
+<section class="hero"><p class="hi">${place?'Deine Einstufung':TN[r.k]}${r.cat?' · '+esc(CN[r.cat]):''} · ${fmtD(r.ts)}</p>
+<div class="big"><span class="num">${r.p}</span><span class="of">%</span></div>
+<span class="lvl">${lvl(r.p)}</span>
+${ladder(r.p)}
+<p>${r.c} von ${r.n} Fragen richtig.${place?' Das ist dein Startpunkt. Ab jetzt siehst du auf der Übersicht dein Level pro Thema und wie es sich entwickelt.':''}</p>
+${lines.length?`<p class="muted">${lines.join(' · ')}</p>`:''}</section>
+${multi?`<section><h3>Nach Thema</h3><div class="rows">${CATS.filter(([id])=>r.t[id]).map(([id,name])=>{const[c,n]=r.t[id],p=Math.round(c/n*100);return`<button class="row" type="button" data-act="topic" data-c="${id}"><span class="nm">${esc(name)}</span><span class="bar ${p<40?'r':''}"><i style="width:${p}%"></i></span><span class="sc">${c}/${n}</span></button>`}).join('')}</div></section>`:''}
+${wrong.length?`<section><h3>Das solltest du wiederholen</h3><div>${wrong.map(id=>cardDetail(byId[id])).join('')}</div></section>`:''}
+<div class="btns">${wrong.length?`<button class="btn" type="button" data-act="learn-wrong">Diese ${wrong.length} Karten lernen</button>`:''}<button class="btn alt" type="button" data-act="go" data-v="home">Zur Übersicht</button></div></div>`;
+},
+
+tests(){
+  const R=S.results;
+  return`<div class="wrap">
+<section class="hero chartbox"><h2>Deine Ergebnisse</h2>${R.length?`<p class="muted">Jeder Punkt ist ein Test. Die Flächen zeigen, auf welchem Level das Ergebnis liegt.</p><svg id="chart" role="img" aria-label="Verlauf der Testergebnisse"></svg>`:'<p class="muted">Noch kein Test gemacht. Fang mit dem Einstufungstest an, dann siehst du hier deine Kurve.</p>'}</section>
+<section><h3>Test starten</h3><div class="opt-list">
+<div class="topt"><span class="t">Schnelltest</span><span class="s">10 Fragen, mehr aus deinen schwachen Themen</span><button class="btn" type="button" data-act="start" data-k="quick">Los</button></div>
+<div class="topt"><span class="t">Thementest</span><span class="s">10 Fragen aus einem Thema</span><button class="btn" type="button" data-act="tstart">Los</button><select id="tcat" aria-label="Thema für den Thementest">${CATS.map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join('')}</select></div>
+<div class="topt"><span class="t">Großer Test</span><span class="s">30 Fragen, 3 aus jedem Thema</span><button class="btn" type="button" data-act="start" data-k="big">Los</button></div>
+<div class="topt"><span class="t">Einstufung wiederholen</span><span class="s">30 Fragen, vergleicht mit deiner ersten Einstufung</span><button class="btn alt" type="button" data-act="start" data-k="place">Los</button></div>
+</div></section>
+${R.length?`<section><h3>Verlauf</h3><div class="hist">${[...R].reverse().map(r=>{const d=cmpLine(r)[0]||'';return`<button class="hrow" type="button" data-act="res" data-r="${esc(r.id)}"><span><b>${TN[r.k]}</b>${r.cat?' · '+esc(CN[r.cat]):''}</span><span class="p">${r.p} %</span><span class="s">${fmtD(r.ts)} · ${lvl(r.p)}${d?' · '+d:''}</span></button>`}).join('')}</div></section>`:''}</div>`;
+},
+
+profile(){
+  const p=S.profile,R=S.results;
+  const avg=R.length?Math.round(R.reduce((a,x)=>a+x.p,0)/R.length):null;
+  const best=R.length?Math.max(...R.map(x=>x.p)):null;
+  const o=overview();
+  return`<div class="wrap">
+<section class="hero"><div class="prof"><span class="avatar">${esc(p.name[0].toUpperCase())}</span><div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.goal)} · dabei seit ${fmtD(p.since)}</p></div></div>
+<p><span class="lvl">${lvl(o.s)}</span></p>
+<p id="sync" class="sync${syncState==='ok'?' ok':''}"><i></i>${SYNC[syncState]}</p></section>
+<section class="figs"><div class="fig"><b>${avg==null?'–':avg+' %'}</b><span>Schnitt aller Tests</span></div><div class="fig"><b>${best==null?'–':best+' %'}</b><span>Bestes Ergebnis</span></div><div class="fig"><b>${maxStreak()}</b><span>Längste Serie in Tagen</span></div></section>
+<section><h3>Abzeichen</h3><div class="badges">${BADGES.map(([n,d,f])=>`<div class="badge ${f()?'on':''}"><b>${n}</b><span>${d}</span></div>`).join('')}</div></section>
+<section><h3>Profil bearbeiten</h3><form id="pf"><label for="p-name">Name<input id="p-name" type="text" maxlength="40" value="${esc(p.name)}" required></label>
+<label for="p-goal">Ziel<select id="p-goal">${GOALS.map(g=>`<option ${g===p.goal?'selected':''}>${g}</option>`).join('')}</select></label>
+<button class="btn" type="submit">Speichern</button></form></section>
+<section><h3>Neu anfangen</h3><p class="muted">Löscht Profil, Testergebnisse und Lernstand auf allen Geräten.</p>
+<button class="btn line ${V.reset?'danger':''}" type="button" data-act="reset">${V.reset?'Wirklich alles löschen? Nochmal tippen':'Alles zurücksetzen'}</button></section></div>`;
+},
+};
+const TITLES={home:'Übersicht',learn:'Lernen','learn-s':'Karteikarten',tests:'Tests',profile:'Profil',quiz:'Test',result:'Ergebnis',onb:'Willkommen'};
+
+/* ---------- Diagramm ---------- */
+const chartRO=new ResizeObserver(()=>drawChart());
+function drawChart(){
+  const svg=$('#chart');if(!svg)return;
+  const W=svg.clientWidth||320,H=220,pl=6,pr=112,pt=10,pb=26,R=S.results.slice(-20);
+  const x=i=>pl+(R.length<2?(W-pl-pr)/2:i*(W-pl-pr)/(R.length-1)),y=p=>pt+(100-p)*(H-pt-pb)/100;
+  let h='';
+  LV.forEach((l,i)=>{const to=LV[i+1]?LV[i+1][0]:100;h+=`<rect x="0" y="${y(to)}" width="${W-pr+4}" height="${y(l[0])-y(to)}" fill="var(${i%2?'--bg':'--panel2'})"/><text class="bl" x="${W-pr+12}" y="${(y(to)+y(l[0]))/2+4}">${l[1]}</text>`});
+  h+=`<path d="${R.map((r,i)=>(i?'L':'M')+x(i)+' '+y(r.p)).join(' ')}" fill="none" stroke="var(--slate)" stroke-width="2.5"/>`;
+  R.forEach((r,i)=>{const lastP=i===R.length-1;h+=`<circle cx="${x(i)}" cy="${y(r.p)}" r="${lastP?6:4}" fill="var(${lastP?'--red':'--slate'})" stroke="var(--bg)" stroke-width="2"/>`});
+  const lp=R[R.length-1];
+  h+=`<text class="ax" x="${Math.min(x(R.length-1),W-pr-4)}" y="${Math.max(12,y(lp.p)-12)}" text-anchor="${R.length<2?'middle':'end'}" style="font-weight:700;fill:var(--red)">${lp.p} %</text>`;
+  h+=`<text class="ax" x="${pl}" y="${H-6}">${esc(fmtD(R[0].ts))}</text>`;
+  if(R.length>1)h+=`<text class="ax" x="${W-pr}" y="${H-6}" text-anchor="end">${esc(fmtD(lp.ts))}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+}
+
+/* ---------- Rendern ---------- */
+function render(){
+  if(!S.profile&&V.name!=='onb')V={name:'onb'};
+  const n=V.name;
+  document.body.classList.toggle('nonav',n==='onb'||n==='quiz'||n==='learn-s');
+  $('#title').textContent=n==='topic'?CN[V.c]:TITLES[n]||'';
+  const me=$('#me');me.hidden=!S.profile;me.textContent=S.profile?S.profile.name[0].toUpperCase():'';
+  $('#main').innerHTML=VIEWS[n]();
+  const tab={home:'home',topic:'home',learn:'learn',tests:'tests',result:'tests',profile:'profile'}[n];
+  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.v===tab&&b.setAttribute('aria-current','page')));
+  chartRO.disconnect();const svg=$('#chart');if(svg){chartRO.observe(svg);drawChart()}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act;
+  if(a==='go')go(b.dataset.v);
+  else if(a==='start')startQuiz(b.dataset.k,b.dataset.c);
+  else if(a==='tstart')startQuiz('topic',$('#tcat').value);
+  else if(a==='topic')go('topic',{c:b.dataset.c,from:V.name,rid:V.rid});
+  else if(a==='back')V.from==='result'?go('result',{rid:V.rid}):go(V.from||'home');
+  else if(a==='learn'){if(b.dataset.src==='err')startLearn('err');else{startLearn('mix',b.dataset.c);if(L)L.cat=b.dataset.c||null}}
+  else if(a==='learn-again'){const cat=L.cat,t=L.title;if(t==='Fehler wiederholen'&&errIds().length)startLearn('err');else{startLearn('mix',cat);if(L)L.cat=cat}}
+  else if(a==='learn-wrong'){const r=S.results.find(x=>x.id===V.rid);const ids=(r.w||[]).filter(id=>byId[id]);L={ids:shuffle(ids).slice(0,10),i:0,show:false,ok:0,title:'Fehler aus dem Test'};go('learn-s')}
+  else if(a==='reveal'){L.show=true;render()}
+  else if(a==='grade')grade(b.dataset.ok==='1');
+  else if(a==='ans'){if(Q.picked!=null)return;const k=+b.dataset.k,q=Q.qs[Q.i];Q.picked=k;Q.quit=false;Q.res.push([q.id,k===q.a?1:0]);render();const fb=$('.fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  else if(a==='next'){Q.i++;Q.picked=null;if(Q.i>=Q.qs.length)finishQuiz();else{render();$('#main').scrollTop=0}}
+  else if(a==='quit'){if(Q.quit){Q=null;go('home')}else{Q.quit=true;render()}}
+  else if(a==='res')go('result',{rid:b.dataset.r});
+  else if(a==='reset'){if(V.reset){S={...blank(),resetAt:Date.now()};persist();go('onb')}else{V.reset=true;render()}}
+  else if(a==='onb-skip'){const f=$('#onbf');if(f.reportValidity())makeProfile(false)}
+});
+function makeProfile(test){
+  const name=$('#f-name').value.trim();if(!name)return;
+  S.profile={name,goal:$('#f-goal').value,since:Date.now(),u:Date.now()};markDay();persist();
+  test?startQuiz('place'):go('home');
+}
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='onbf')makeProfile(true);
+  if(e.target.id==='pf'){const name=$('#p-name').value.trim();if(!name)return;S.profile={...S.profile,name,goal:$('#p-goal').value,u:Date.now()};persist();render()}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id!=='q')return;
+  const q=e.target.value.trim().toLowerCase(),out=$('#hits');
+  if(!q){out.innerHTML='';return}
+  const hits=CARDS.filter(c=>(c.t+' '+c.e+' '+c.x).toLowerCase().includes(q)).slice(0,30);
+  out.innerHTML=hits.length?hits.map(cardDetail).join(''):'<p class="muted" style="padding:12px 0">Nichts gefunden.</p>';
+});
+
+window.claude?.hot?.snapshot?.(()=>({V,Q,L}));
+const start=d=>{
+  if(d&&d.V){V=d.V;Q=d.Q||null;L=d.L||null}
+  if((V.name==='quiz'&&!Q)||(V.name==='learn-s'&&!L))V={name:'home'};
+  render();initSync();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
